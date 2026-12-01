@@ -3571,6 +3571,10 @@
       onmouseover="showTooltipOnHover(this)" onmouseleave="hideTooltipOnLeave(this)" onclick="openNotesModal()"><i
         class="fas fa-sticky-note" aria-hidden="true"></i></button>
 
+    <button id="mnemonicBtn" class="tooltip" data-tooltip="Laboratório de Mnemônicos" aria-label="Laboratório de Mnemônicos"
+      onmouseover="showTooltipOnHover(this)" onmouseleave="hideTooltipOnLeave(this)" onclick="openMnemonicModal()"><i
+        class="fas fa-lightbulb" aria-hidden="true"></i></button>
+
     <button id="mobileTopTTS" class="tooltip" data-tooltip="Ler em Voz Alta" aria-label="Ler em Voz Alta"
       onmouseover="showTooltipOnHover(this)" onmouseleave="hideTooltipOnLeave(this)" onclick="toggleSpeech()"><i
         class="fas fa-volume-up" aria-hidden="true"></i></button>
@@ -4427,6 +4431,203 @@
       </div>
     </div>
   </div>
+
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <!-- MODAL DO LABORATÓRIO DE MNEMÔNICOS (CARREGADO VIA URL PRÓPRIA)  -->
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <style>
+    #mnemonicModalBox {
+      padding: 0 !important;
+      max-width: 780px !important;
+      width: 95% !important;
+      height: 82vh !important;
+      min-height: 520px;
+      max-height: 760px !important;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden !important;
+      border: 1.5px solid #D2AC47 !important;
+    }
+
+    .mnemonic-modal-header {
+      padding: 12px 16px;
+      background: #161616;
+      border-bottom: 1px solid #D2AC47;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    #mnemonicIframe {
+      width: 100%;
+      flex: 1;
+      border: none;
+      background: #111111;
+    }
+
+    @media (max-width: 768px) {
+      #mnemonicBtn {
+        display: inline-block !important;
+        font-size: 1.2em !important;
+        margin-right: 5px !important;
+        color: #FFD700 !important;
+        background: none !important;
+        border: none !important;
+      }
+    }
+  </style>
+
+  <div id="mnemonicModal" class="chico-modal-overlay" style="display:none;" role="dialog" aria-modal="true"
+    aria-label="Laboratório de Mnemônicos" onclick="if(event.target === this) closeMnemonicModal();">
+    <div id="mnemonicModalBox" class="chico-modal-box wide">
+      <div class="mnemonic-modal-header">
+        <strong style="color: #FFD700; font-size: 1.1em; display:flex; align-items:center; gap:8px;">
+          <i class="fas fa-lightbulb"></i> Laboratório de Mnemônicos
+        </strong>
+        <button onclick="closeMnemonicModal()" aria-label="Fechar"
+          style="background:none; border:none; color:#ccc; font-size:1.35em; cursor:pointer;">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <iframe id="mnemonicIframe" title="Laboratório de Mnemônicos" allow="clipboard-write *"></iframe>
+    </div>
+  </div>
+
+  <script>
+    const MNEMONIC_APP_URL = "https://chico-concursos.github.io/Flashcards/mnemonicos.html";
+
+    function openMnemonicModal() {
+      if (!requireAuth()) return;
+      const modal = document.getElementById("mnemonicModal");
+      const iframe = document.getElementById("mnemonicIframe");
+      if (iframe && !iframe.src) {
+        iframe.src = MNEMONIC_APP_URL;
+      }
+      if (modal) modal.style.display = "flex";
+    }
+
+    function closeMnemonicModal() {
+      const modal = document.getElementById("mnemonicModal");
+      if (modal) modal.style.display = "none";
+    }
+
+    // Ponte segura entre flashcards.html e mnemonicos.html
+    window.addEventListener("message", async (event) => {
+      const iframe = document.getElementById("mnemonicIframe");
+      if (!iframe || event.source !== iframe.contentWindow) return;
+
+      const msg = event.data;
+      if (!msg || typeof msg !== "object") return;
+
+      if (msg.type === "CHICO_MNEM_CLOSE") {
+        closeMnemonicModal();
+        return;
+      }
+
+      if (msg.type === "CHICO_MNEM_GET_CARD") {
+        const card = (cards && cards[currentCard]) ? cards[currentCard] : null;
+        if (!card) {
+          iframe.contentWindow.postMessage({ type: "CHICO_MNEM_CARD_DATA", ok: false }, "*");
+          return;
+        }
+        const cleanFront = (card.front || "").replace(/<[^>]*>/g, " ").replace(/\*/g, "").trim();
+        const cleanBack = (card.back || "").replace(/<[^>]*>/g, " ").replace(/\*/g, "").trim();
+        iframe.contentWindow.postMessage({
+          type: "CHICO_MNEM_CARD_DATA",
+          ok: true,
+          front: cleanFront,
+          back: cleanBack
+        }, "*");
+        return;
+      }
+
+      if (msg.type === "CHICO_MNEM_ASK_AI") {
+        if (typeof callGroqAPI !== "function") {
+          iframe.contentWindow.postMessage({
+            type: "CHICO_MNEM_AI_RESULT",
+            ok: false,
+            error: "Motor do Professor Chico indisponível."
+          }, "*");
+          return;
+        }
+
+        const styleMap = {
+          misto: "Crie 3 opções curtas e memoráveis: (1) uma SIGLA/ACRÔNIMO em maiúsculas, (2) uma FRASE MNEMÔNICA marcante e (3) uma ASSOCIAÇÃO VISUAL rápida.",
+          sigla: "Crie 3 opções de SIGLAS ou PALAVRAS reais em português usando as iniciais dos termos (explicando cada letra).",
+          frase: "Crie 3 opções de FRASES MNEMÔNICAS curtas e fáceis de lembrar na hora da prova usando as iniciais dos termos.",
+          historia: "Crie 2 histórias curtas e visuais conectando todos os termos na ordem exata."
+        };
+        const styleInstruction = styleMap[msg.style] || styleMap.misto;
+
+        try {
+          const promptMessages = [
+            {
+              role: "system",
+              content: "Você é o Professor Chico, especialista em memorização para concursos públicos brasileiros. Seja direto, fiel aos termos fornecidos (sem inventar itens extras) e limpo."
+            },
+            {
+              role: "user",
+              content: `${styleInstruction}\n\nConteúdo para memorizar:\n${msg.content}`
+            }
+          ];
+          const reply = await callGroqAPI(promptMessages, false, "");
+          const cleanReply = (reply || "").replace(/\*\*/g, "").trim();
+          iframe.contentWindow.postMessage({
+            type: "CHICO_MNEM_AI_RESULT",
+            ok: Boolean(cleanReply),
+            text: cleanReply
+          }, "*");
+        } catch (err) {
+          console.error("Erro na ponte IA de mnemônicos:", err);
+          iframe.contentWindow.postMessage({
+            type: "CHICO_MNEM_AI_RESULT",
+            ok: false,
+            error: "Instabilidade ao consultar o Professor Chico. Tente novamente."
+          }, "*");
+        }
+        return;
+      }
+
+      if (msg.type === "CHICO_MNEM_SAVE_NOTE") {
+        if (!supabaseClient || !userEmail) {
+          iframe.contentWindow.postMessage({
+            type: "CHICO_MNEM_SAVE_RESULT",
+            ok: false,
+            error: "Faça login para salvar nas anotações."
+          }, "*");
+          return;
+        }
+
+        const card = (cards && cards[currentCard]) ? cards[currentCard] : null;
+        const autoTitle = card
+          ? `Mnemônico - Card #${currentCard + 1} (${card.topico || card.disciplina || "Geral"})`
+          : "Mnemônico de Estudo";
+
+        try {
+          const { error } = await supabaseClient.from("student_notes").insert([{
+            user_email: userEmail,
+            page_id: SHEET_ID,
+            title: autoTitle,
+            content: msg.text,
+            category: "Mnemônico"
+          }]);
+          if (error) throw error;
+
+          localStorage.removeItem(`chicoNotesCache_${SHEET_ID}`);
+          showToast("💡 Mnemônico salvo em Minhas Anotações!", "success", 4000);
+          iframe.contentWindow.postMessage({ type: "CHICO_MNEM_SAVE_RESULT", ok: true }, "*");
+        } catch (err) {
+          console.error("Erro ao salvar mnemônico:", err);
+          iframe.contentWindow.postMessage({
+            type: "CHICO_MNEM_SAVE_RESULT",
+            ok: false,
+            error: "Erro ao salvar na nuvem. Tente novamente."
+          }, "*");
+        }
+      }
+    });
+  </script>
 
   <!-- ════════════════════════════════════════════════════════════════ -->
   <!-- MODAL E MOTOR DO CHICO ASSISTENTE (VOZ PIPER + MICROFONE LOCAL) -->
@@ -10055,6 +10256,7 @@
 
         // 2. Fecha modais de conteúdo (Configurações, Filtro, Notas, Reporte, Voz, Avaliação, Stats, Manual, Ajuda, IA)
         const closableModals = [
+          { id: 'mnemonicModal', closeFn: closeMnemonicModal },
           { id: 'reportModal', closeFn: closeReportModal },
           { id: 'handsFreeModal', closeFn: closeHandsFreeModal },
           { id: 'evalModal', closeFn: closeEvalModal },

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Laboratório de Mnemônicos - Chico Concursos</title>
+  <title>Laboratório de Mnemônicos (Painel 2 Colunas) - Chico Concursos</title>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
@@ -13,142 +13,192 @@
       box-sizing: border-box;
     }
 
-    body {
-      background-color: #111111;
+    html, body {
+      height: 100%;
+      background-color: #0e0e0e;
       color: #EDEDED;
       font-family: 'Roboto', sans-serif;
-      padding: 14px 16px 20px 16px;
-      min-height: 100vh;
     }
 
-    .status-bar {
+    body {
+      display: flex;
+      flex-direction: column;
+      padding: 10px 14px 12px 14px;
+      overflow: hidden;
+    }
+
+    /* === BARRA SUPERIOR: ABAS DISCRETAS + STATUS === */
+    .top-strip {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-      font-size: 0.8em;
-      color: #aaa;
-      margin-bottom: 12px;
-      padding-bottom: 8px;
       border-bottom: 1px solid #262626;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      flex-shrink: 0;
     }
 
-    .status-bar a {
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+    }
+
+    .tab-nav-btn {
+      background: transparent;
+      color: #9a9a9a;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 6px 12px;
+      font-size: 0.88em;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab-nav-btn:hover {
+      color: #ffffff;
+    }
+
+    .tab-nav-btn.active {
+      color: #FFD700;
+      border-bottom-color: #FFD700;
+      background: rgba(255, 215, 0, 0.06);
+      border-radius: 6px 6px 0 0;
+    }
+
+    .status-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.76em;
+      color: #9a9a9a;
+    }
+
+    .status-meta a {
       color: #D2AC47;
-      text-decoration: underline;
+      text-decoration: none;
+      border-bottom: 1px dotted #D2AC47;
     }
 
-    .status-bar a:hover {
+    .status-meta a:hover {
       color: #F7EF8A;
     }
 
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .tab-btn {
+    /* === ÁREA PRINCIPAL EM 2 COLUNAS (DESKTOP) === */
+    .workspace {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 14px;
       flex: 1;
-      padding: 10px 12px;
-      background: #171717;
-      color: #ccc;
-      border: 1px solid #303030;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: 700;
-      font-size: 0.92em;
-      transition: all 0.2s ease;
+      min-height: 0;
     }
 
-    .tab-btn:hover {
-      border-color: #D2AC47;
-      color: #fff;
+    .left-col,
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
     }
 
-    .tab-btn.active {
-      background: linear-gradient(135deg, #D2AC47, #F7EF8A, #AE8625);
-      color: #0D0D09;
-      border-color: #FFD700;
-      box-shadow: 0 3px 12px rgba(210, 172, 71, 0.3);
+    .left-col {
+      background: #141414;
+      border: 1px solid #262626;
+      border-radius: 8px;
+      padding: 12px;
+      overflow-y: auto;
     }
 
-    .grid-2 {
+    .right-col {
+      gap: 10px;
+    }
+
+    /* === FORMULÁRIO COMPACTO === */
+    .mini-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 10px;
+      gap: 8px;
+      margin-bottom: 8px;
     }
 
-    @media (max-width: 560px) {
-      .grid-2 {
-        grid-template-columns: 1fr;
-      }
+    .field {
+      margin-bottom: 8px;
+    }
+
+    .mini-grid .field {
+      margin-bottom: 0;
     }
 
     .field label {
       display: block;
-      color: #FFD700;
-      font-size: 0.82em;
+      color: #D2AC47;
+      font-size: 0.76em;
       font-weight: 700;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .field input,
     .field select,
     textarea {
       width: 100%;
-      padding: 8px 10px;
-      background: #161616;
+      padding: 7px 9px;
+      background: #0d0d0d;
       color: #ffffff;
-      border: 1px solid #333;
+      border: 1px solid #303030;
       border-radius: 6px;
-      font-size: 0.92em;
+      font-size: 0.88em;
       font-family: 'Roboto', sans-serif;
       outline: none;
-      transition: border-color 0.2s ease;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .field input:focus,
     .field select:focus,
     textarea:focus {
       border-color: #FFD700;
-      box-shadow: 0 0 8px rgba(255, 215, 0, 0.2);
+      box-shadow: 0 0 6px rgba(255, 215, 0, 0.25);
     }
 
     .checkbox-row {
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-size: 0.85em;
-      color: #ccc;
-      margin-bottom: 12px;
+      gap: 7px;
+      font-size: 0.8em;
+      color: #bdbdbd;
+      margin: 4px 0 10px 0;
       cursor: pointer;
     }
 
+    /* === BOTÕES === */
     .btn-row {
       display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 8px;
     }
 
     .btn-gold {
       background: linear-gradient(135deg, #D2AC47, #F7EF8A, #AE8625);
       color: #0D0D09;
       border: none;
-      padding: 10px 16px;
+      padding: 9px 12px;
       border-radius: 6px;
       font-weight: 800;
-      font-size: 0.94em;
+      font-size: 0.88em;
       cursor: pointer;
       transition: all 0.2s ease;
-      box-shadow: 0 3px 12px rgba(210, 172, 71, 0.25);
+      box-shadow: 0 3px 10px rgba(210, 172, 71, 0.25);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
 
     .btn-gold:hover:not(:disabled) {
       transform: translateY(-1px);
-      box-shadow: 0 5px 16px rgba(210, 172, 71, 0.45);
+      box-shadow: 0 5px 15px rgba(210, 172, 71, 0.45);
     }
 
     .btn-gold:disabled {
@@ -157,47 +207,93 @@
     }
 
     .btn-dark {
-      background: #1A1A1A;
-      color: #E0E0E0;
+      background: #1b1b1b;
+      color: #d8d8d8;
       border: 1px solid #353535;
-      padding: 10px 14px;
+      padding: 9px 12px;
       border-radius: 6px;
       font-weight: 700;
-      font-size: 0.92em;
+      font-size: 0.85em;
       cursor: pointer;
       transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
 
     .btn-dark:hover {
-      background: #242424;
+      background: #252525;
       border-color: #D2AC47;
       color: #FFD700;
     }
 
-    .btn-small {
-      background: #1C1C1C;
+    .btn-pull {
+      width: 100%;
+      background: #1c1910;
       color: #F7EF8A;
       border: 1px solid #D2AC47;
       border-radius: 6px;
-      padding: 5px 10px;
-      font-size: 0.8em;
+      padding: 7px 10px;
+      font-size: 0.82em;
       font-weight: 700;
       cursor: pointer;
+      margin-bottom: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
 
-    .btn-small:hover {
-      background: #2A2410;
+    .btn-pull:hover {
+      background: #2b2410;
     }
 
-    .results-box {
-      background: #0B0B0B;
-      border: 1px solid #2A2A2A;
+    /* === PAINEL DE RESULTADOS (DIREITA - TOPO) === */
+    .results-card {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: #141414;
+      border: 1px solid #262626;
       border-radius: 8px;
-      padding: 10px 12px;
-      max-height: 195px;
+      overflow: hidden;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .results-card.pulse-result {
+      border-color: #FFD700;
+      box-shadow: 0 0 14px rgba(255, 215, 0, 0.28);
+    }
+
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      background: #191919;
+      border-bottom: 1px solid #282828;
+      font-size: 0.82em;
+      font-weight: 700;
+      color: #FFD700;
+      flex-shrink: 0;
+    }
+
+    .result-badge {
+      background: rgba(210, 172, 71, 0.16);
+      color: #F7EF8A;
+      border: 1px solid rgba(210, 172, 71, 0.4);
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.9em;
+    }
+
+    .results-scroll {
+      flex: 1;
       overflow-y: auto;
-      margin-top: 12px;
-      font-size: 0.92em;
+      padding: 10px 12px;
+      font-size: 0.88em;
       line-height: 1.45;
     }
 
@@ -205,26 +301,27 @@
       font-size: 0.82em;
       font-weight: 700;
       color: #FFD700;
-      margin: 8px 0 5px 0;
+      margin: 6px 0 4px 0;
     }
 
     .word-chip {
       display: inline-block;
-      background: #1B1B1B;
+      background: #1e1e1e;
       color: #F3F3F3;
-      border: 1px solid #383838;
-      border-radius: 6px;
-      padding: 4px 9px;
-      margin: 3px;
-      font-size: 0.88em;
+      border: 1px solid #3a3a3a;
+      border-radius: 5px;
+      padding: 4px 8px;
+      margin: 2.5px;
+      font-size: 0.86em;
       cursor: pointer;
       transition: all 0.15s ease;
     }
 
     .word-chip:hover {
-      background: #2B2410;
+      background: #2b2410;
       border-color: #FFD700;
       color: #FFD700;
+      transform: translateY(-1px);
     }
 
     .word-chip.exact {
@@ -233,27 +330,67 @@
       font-weight: 700;
     }
 
-    .save-section {
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid #2C2C2C;
+    /* === RASCUNHO E SALVAR (DIREITA - BASE) === */
+    .draft-card {
+      background: #141414;
+      border: 1px solid #262626;
+      border-radius: 8px;
+      padding: 10px 12px;
+      flex-shrink: 0;
     }
 
+    .draft-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .draft-header label {
+      color: #FFD700;
+      font-size: 0.8em;
+      font-weight: 700;
+    }
+
+    .draft-card textarea {
+      resize: none;
+      margin-bottom: 8px;
+    }
+
+    /* === TOAST INTERNO === */
     .toast {
       position: fixed;
-      top: 14px;
+      top: 12px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 15, 15, 0.96);
+      background: rgba(12, 12, 12, 0.97);
       color: #fff;
       border: 1px solid #FFD700;
-      padding: 9px 16px;
+      padding: 8px 14px;
       border-radius: 8px;
-      font-size: 0.88em;
+      font-size: 0.84em;
       font-weight: 500;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.8);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.85);
       z-index: 9999;
       display: none;
+    }
+
+    /* === RESPONSIVIDADE (CELULAR / TELAS ESTREITAS) === */
+    @media (max-width: 659px) {
+      body {
+        overflow-y: auto;
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+        flex: none;
+      }
+      .left-col {
+        overflow: visible;
+      }
+      .results-card {
+        min-height: 210px;
+        max-height: 280px;
+      }
     }
   </style>
 </head>
@@ -261,137 +398,161 @@
 
   <div id="localToast" class="toast"></div>
 
-  <div class="status-bar">
-    <span id="dictStatus">📚 Carregando dicionário PT-BR...</span>
-    <a href="https://www.palavras.net/" target="_blank" rel="noopener noreferrer">
-      Abrir Palavras.net em nova aba ↗
-    </a>
-  </div>
-
-  <!-- Abas -->
-  <div class="tabs">
-    <button id="tabBtnSearch" class="tab-btn active" onclick="switchTab('search')">
-      <i class="fas fa-search"></i> Buscador de Palavras
-    </button>
-    <button id="tabBtnAI" class="tab-btn" onclick="switchTab('ai')">
-      <i class="fas fa-robot"></i> Gerar com Professor Chico
-    </button>
-  </div>
-
-  <!-- ABA 1: BUSCADOR DE PALAVRAS -->
-  <div id="tabSearch">
-    <div class="grid-2">
-      <div class="field" style="grid-column: 1 / -1;">
-        <label for="inLetters">Com estas letras / iniciais (ex.: L I M P E ou C, R, S):</label>
-        <input type="text" id="inLetters" placeholder="Digite as iniciais dos itens que quer juntar..."
-          onkeydown="if(event.key==='Enter') runSearch();">
-      </div>
-
-      <div class="field">
-        <label for="inStarts">Começa com:</label>
-        <input type="text" id="inStarts" placeholder="Ex.: ca" onkeydown="if(event.key==='Enter') runSearch();">
-      </div>
-
-      <div class="field">
-        <label for="inEnds">Termina com:</label>
-        <input type="text" id="inEnds" placeholder="Ex.: ao" onkeydown="if(event.key==='Enter') runSearch();">
-      </div>
-
-      <div class="field">
-        <label for="inSeq">Contém esta sequência:</label>
-        <input type="text" id="inSeq" placeholder="Ex.: mp" onkeydown="if(event.key==='Enter') runSearch();">
-      </div>
-
-      <div class="field">
-        <label for="inExclude">Sem estas letras:</label>
-        <input type="text" id="inExclude" placeholder="Ex.: x z k" onkeydown="if(event.key==='Enter') runSearch();">
-      </div>
-
-      <div class="field">
-        <label for="inMinLen">Mínimo de letras:</label>
-        <input type="number" id="inMinLen" min="2" max="25" placeholder="Qualq.">
-      </div>
-
-      <div class="field">
-        <label for="inMaxLen">Máximo de letras:</label>
-        <input type="number" id="inMaxLen" min="2" max="25" placeholder="Qualq.">
-      </div>
-    </div>
-
-    <label class="checkbox-row">
-      <input type="checkbox" id="chkIgnoreAccents" checked>
-      Ignorar acentos na busca (recomendado para siglas e iniciais)
-    </label>
-
-    <div class="btn-row">
-      <button onclick="runSearch()" class="btn-gold" style="flex: 2;">
-        <i class="fas fa-search"></i> BUSCAR PALAVRAS
+  <!-- TOPO: ABAS DISCRETAS + STATUS DO DICIONÁRIO -->
+  <div class="top-strip">
+    <div class="nav-tabs" role="tablist">
+      <button id="tabBtnSearch" class="tab-nav-btn active" role="tab" aria-selected="true" onclick="switchTab('search')">
+        <i class="fas fa-search"></i> Buscador
       </button>
-      <button onclick="clearSearch()" class="btn-dark" style="flex: 1;">
-        Limpar
+      <button id="tabBtnAI" class="tab-nav-btn" role="tab" aria-selected="false" onclick="switchTab('ai')">
+        <i class="fas fa-robot"></i> Professor Chico (IA)
       </button>
     </div>
 
-    <div id="searchResults" class="results-box">
-      <span style="color:#888;">
-        Digite as iniciais ou filtros acima e clique em <strong>Buscar Palavras</strong>. Ao clicar em qualquer resultado, a palavra vai direto para o seu rascunho abaixo.
-      </span>
+    <div class="status-meta">
+      <span id="dictStatus">📚 Carregando...</span>
+      <a href="https://www.palavras.net/" target="_blank" rel="noopener noreferrer">Palavras.net ↗</a>
     </div>
   </div>
 
-  <!-- ABA 2: PROFESSOR CHICO (IA) -->
-  <div id="tabAI" style="display: none;">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-      <label for="aiInput" style="color:#FFD700; font-size:0.84em; font-weight:700;">
-        Termos, incisos ou conteúdo para memorizar:
-      </label>
-      <button id="pullCardBtn" type="button" class="btn-small" onclick="requestCurrentCard()">
-        <i class="fas fa-download"></i> Puxar do Card Atual
-      </button>
+  <!-- PAINEL PRINCIPAL EM 2 COLUNAS -->
+  <div class="workspace">
+
+    <!-- COLUNA ESQUERDA: CONTROLES E FILTROS -->
+    <div class="left-col">
+
+      <!-- FORMULÁRIO 1: BUSCADOR DE PALAVRAS -->
+      <div id="panelSearchForm">
+        <div class="field">
+          <label for="inLetters">Com estas letras / iniciais:</label>
+          <input type="text" id="inLetters" placeholder="Ex.: L I M P E ou R P T"
+            onkeydown="if(event.key==='Enter') runSearch();">
+        </div>
+
+        <div class="mini-grid">
+          <div class="field">
+            <label for="inStarts">Começa com:</label>
+            <input type="text" id="inStarts" placeholder="Ex.: ca" onkeydown="if(event.key==='Enter') runSearch();">
+          </div>
+          <div class="field">
+            <label for="inEnds">Termina com:</label>
+            <input type="text" id="inEnds" placeholder="Ex.: ao" onkeydown="if(event.key==='Enter') runSearch();">
+          </div>
+        </div>
+
+        <div class="mini-grid">
+          <div class="field">
+            <label for="inSeq">Contém sequência:</label>
+            <input type="text" id="inSeq" placeholder="Ex.: mp" onkeydown="if(event.key==='Enter') runSearch();">
+          </div>
+          <div class="field">
+            <label for="inExclude">Sem estas letras:</label>
+            <input type="text" id="inExclude" placeholder="Ex.: x z k" onkeydown="if(event.key==='Enter') runSearch();">
+          </div>
+        </div>
+
+        <div class="mini-grid">
+          <div class="field">
+            <label for="inMinLen">Mín. letras:</label>
+            <input type="number" id="inMinLen" min="2" max="25" placeholder="Qualq.">
+          </div>
+          <div class="field">
+            <label for="inMaxLen">Máx. letras:</label>
+            <input type="number" id="inMaxLen" min="2" max="25" placeholder="Qualq.">
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="chkIgnoreAccents" checked>
+          Ignorar acentos na busca
+        </label>
+
+        <div class="btn-row">
+          <button onclick="runSearch()" class="btn-gold" style="flex: 2;">
+            <i class="fas fa-search"></i> BUSCAR PALAVRAS
+          </button>
+          <button onclick="clearSearch()" class="btn-dark" style="flex: 1;">
+            Limpar
+          </button>
+        </div>
+      </div>
+
+      <!-- FORMULÁRIO 2: PROFESSOR CHICO (IA) -->
+      <div id="panelAiForm" style="display: none;">
+        <button id="pullCardBtn" type="button" class="btn-pull" onclick="requestCurrentCard()">
+          <i class="fas fa-download"></i> Puxar Conteúdo do Card Atual
+        </button>
+
+        <div class="field">
+          <label for="aiInput">Termos, incisos ou iniciais:</label>
+          <textarea id="aiInput" rows="5"
+            placeholder="Ex.: Legalidade, Impessoalidade, Moralidade, Publicidade, Eficiência..."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="aiStyle">Estilo do mnemônico:</label>
+          <select id="aiStyle">
+            <option value="misto">3 opções (Sigla + Frase + Associação)</option>
+            <option value="sigla">Siglas / Palavras com iniciais</option>
+            <option value="frase">Frases Mnemônicas (Acrósticos)</option>
+            <option value="historia">História Curta / Associação Visual</option>
+          </select>
+        </div>
+
+        <button id="aiGenerateBtn" onclick="requestAIMnemonic()" class="btn-gold" style="width: 100%; margin-top: 4px;">
+          <i class="fas fa-magic"></i> GERAR COM PROFESSOR CHICO
+        </button>
+      </div>
+
     </div>
 
-    <textarea id="aiInput" rows="3"
-      placeholder="Ex.: Legalidade, Impessoalidade, Moralidade, Publicidade, Eficiência (ou clique em 'Puxar do Card Atual')..."></textarea>
+    <!-- COLUNA DIREITA: RESULTADOS AO VIVO + RASCUNHO -->
+    <div class="right-col">
 
-    <div class="field" style="margin: 10px 0;">
-      <label for="aiStyle">Tipo de mnemônico:</label>
-      <select id="aiStyle">
-        <option value="misto">3 opções variadas (Sigla + Frase + Associação)</option>
-        <option value="sigla">Apenas Siglas / Palavras com as iniciais</option>
-        <option value="frase">Apenas Frases Mnemônicas (Acrósticos)</option>
-        <option value="historia">Associação Visual / História Curta</option>
-      </select>
-    </div>
+      <!-- RESULTADOS -->
+      <div id="resultsPanel" class="results-card">
+        <div class="results-header">
+          <span id="resultsTitle"><i class="fas fa-list-ul"></i> Resultados da Busca</span>
+          <span id="resultBadge" class="result-badge">Pronto</span>
+        </div>
 
-    <button id="aiGenerateBtn" onclick="requestAIMnemonic()" class="btn-gold" style="width: 100%;">
-      <i class="fas fa-magic"></i> GERAR COM PROFESSOR CHICO
-    </button>
+        <div id="searchResultsWrap" class="results-scroll">
+          <span style="color:#888;">
+            Preencha os campos à esquerda e clique em <strong>BUSCAR PALAVRAS</strong> (ou aperte <strong>Enter</strong>).<br><br>
+            Clique em qualquer palavra encontrada para enviá-la direto ao rascunho abaixo.
+          </span>
+        </div>
 
-    <div id="aiResults" class="results-box" style="white-space: pre-wrap;">
-      <span style="color:#888;">O Professor Chico vai criar sugestões sob medida para memorizar este ponto do edital.</span>
-    </div>
+        <div id="aiResultsWrap" class="results-scroll" style="display: none; white-space: pre-wrap;">
+          <span style="color:#888;">
+            As sugestões do <strong>Professor Chico</strong> aparecerão aqui. Você pode puxar o texto do card atual com 1 clique.
+          </span>
+        </div>
+      </div>
 
-    <button id="sendAiToDraftBtn" onclick="copyAiToDraft()" class="btn-dark"
-      style="display:none; width:100%; margin-top:8px;">
-      <i class="fas fa-arrow-down"></i> Enviar sugestão para o rascunho abaixo
-    </button>
-  </div>
+      <!-- RASCUNHO E SALVAR NAS ANOTAÇÕES -->
+      <div class="draft-card">
+        <div class="draft-header">
+          <label for="draftText"><i class="fas fa-sticky-note"></i> Seu Mnemônico (Minhas Anotações)</label>
+          <button id="sendAiToDraftBtn" onclick="copyAiToDraft()" class="btn-dark"
+            style="display:none; padding: 3px 8px; font-size: 0.74em;">
+            <i class="fas fa-arrow-down"></i> Usar texto da IA
+          </button>
+        </div>
 
-  <!-- RASCUNHO E SALVAR -->
-  <div class="save-section">
-    <label for="draftText" style="display:block; color:#FFD700; font-size:0.84em; font-weight:700; margin-bottom:5px;">
-      <i class="fas fa-sticky-note"></i> Seu Mnemônico (para salvar em Minhas Anotações):
-    </label>
-    <textarea id="draftText" rows="3"
-      placeholder="Clique nas palavras encontradas acima ou escreva seu mnemônico final aqui..."></textarea>
+        <textarea id="draftText" rows="2"
+          placeholder="Clique nas palavras acima ou escreva seu mnemônico final aqui..."></textarea>
 
-    <div class="btn-row" style="margin-top:10px;">
-      <button id="saveNotesBtn" onclick="requestSaveToNotes()" class="btn-gold" style="flex: 2;">
-        <i class="fas fa-save"></i> SALVAR NAS ANOTAÇÕES
-      </button>
-      <button onclick="copyDraftClipboard()" class="btn-dark" style="flex: 1;">
-        <i class="fas fa-copy"></i> Copiar
-      </button>
+        <div class="btn-row">
+          <button id="saveNotesBtn" onclick="requestSaveToNotes()" class="btn-gold" style="flex: 2;">
+            <i class="fas fa-save"></i> SALVAR NAS ANOTAÇÕES
+          </button>
+          <button onclick="copyDraftClipboard()" class="btn-dark" style="flex: 1;">
+            <i class="fas fa-copy"></i> Copiar
+          </button>
+        </div>
+      </div>
+
     </div>
   </div>
 
@@ -399,10 +560,9 @@
     const IS_EMBEDDED = (window.self !== window.top);
     let wordList = [];
     let lastAiText = "";
+    let currentTab = "search";
     let toastTimer = null;
 
-    // Base rápida PT-BR integrada (funciona imediatamente)
-    // Se você subir um arquivo 'palavras-ptbr.txt' na mesma pasta Flashcards/, ele carrega automaticamente +200 mil palavras.
     const BUILTIN_WORDS = (
       "abacate abelha aberto abismo abono abrigo acao acaso acerto acido acima aco acordo acude adaga adeus adubo afeto afinal agora agua aguia ajuda alarme alca alce alvo amado amargo ambar amigo amor ancora anel anjo anta antes anzol apego apelo apito apoio aposta arado arame arara arco area areia argola arma aroma arroz arte asilo astro atalho ativo atlas atomo ator atrair atual audio aula aura autor auxilio aval avanco aveia avental aviao aviso avo azul " +
       "bacia bacon baia bala balao balde baleia balsa banco banda banho banzai barao barato barba barco barra barro base basta batata batom bau bazar bebe beco beijo beira bela beleza bem bento berco berro besta betume bicho bico bife bigode bilhete bingo bioma biscoito bispo bloco blusa boa boato bobo boca bode boia bola boldo bolha bolo bolsa bolso bomba bonde bone bonus borda borra bossa bota botao bote boto braco brado brasa bravo brecha brejo breve briga brilho brinde brisa broca broto bruxa bucha bufalo bufe bula bule bunda buque buraco burro busca busto " +
@@ -441,7 +601,7 @@
       "usado usanca usar usavel usina uso usual usuario usucapiao usucapir usufruir usufruto usura usurario usurpacao usurpador usurpar utensilio uterino utero util utilidade utilitario utilizar utopia utopico uva " +
       "va vaca vacacao vacancia vacante vacaria vacila vacilacao vacilante vacilar vacina vacinacao vacinar vacuidade vacuo vade vadear vadia vadiagem vadiar vadio vaga vagabundo vagalhao vagalume vagao vagar vagaroso vagem vagina vagir vago vaguear vaia vaiar vaidade vaidoso vaivem vala valado vale valencia valente valentia valer valeta valha valia validacao validar validez valido valise valo valor valoracao valorar valorizacao valorizar valoroso valsa valsar valva valvula vampiro vanguarda vangloriar vangloria vanila vao vapor vaporizar vaporoso vaqueiro vaquejada vaqueta vara varada varal varanda varao varapau varar varejao varejar varejista varejo vareta varga varia variacao variado variavel variante variar varicela varicose variedade varinha vario variola variz varonil varredor varredura varrer varrido vaso vasca vascular vasilha vasilhame vaselina vassala vassalagem vassalo vassoura vasta vastidao vasto vate vaticano vaticinar vaticinio vau vaza vazamento vazante vazao vazar vazio " +
       "veado veemencia veemente vega vegetacao vegetal vegetar vegetariano vegetativo veia veiculacao veicular veiculo veiga vela velame velar veleidade veleiro velejar velha velhaco velharia velhice velho velhinho velhote velo velocidade velocimetro velocipede velodromo velorio veloz veludo veludoso venal venalidade vencedor vencer vencido vencimento venda vendaval vendedor vender vendeta veneno venenoso veneracao venerando venerar veneravel venereo veneta veneziana veneziano venia venoso venta vantagem vantajoso ventania ventar ventilacao ventilador ventilar vento ventoinha ventosa ventre ventriculo ventriloquo ventura venturoso venus ver vera veracidade veranear veraneio verao veras veraz verba verbal verbena verbete verbo verborragia verboso verdade verdadeiro verde verdejar verdete verdor verdugo verdura vereacao vereador vereanca vereda verga vergalhao vergar vergonha vergonhoso veridico verificacao verificar verme vermelhao vermelhidao vermelho vermifugo verminose vermute vernaculo vernal verniz vero verossimil verruga versado versao versar versatil verso verter vertebra vertebral vertedouro vertente vertical vertigem vertiginoso vesgo vesicula vespa vespeiro vespera vesperal vespertino veste vestiario vestibular vestibulo vestigio vestimenta vestir vestuario vetar veterano veterinaria veterinario veto vetor vetusto veu vexacao vexame vexar vexatorio vez " +
-      "via viabilidade viabilizar viacao viaduto viagem viajante viajar vial vianda viatura viavel vibora vibracao vibrador vibrar vibratil vibratorio vicariato vicario vice vicejar vicinal vicio viciado viciar vicioso vicissitude vico vida vide videira video vidente vidraca vidrado vidrar vidreiro vidrilho vidro vieira viela viena vies viga vigamento vigarice vigario vigarista vigencia vigente viger vigesimo vigia vigianca vigiar vigilia vigor vigorar vigoroso vil vila vilania vilao vilarejo vileza vilipendiar vilipendio vime vinagre vinagreira vinagrete vincar vinco vinculacao vincular vinculo vinda vindicacao vindicar vindima vindimar vindo vindouro vinganca vingar vingativo vinha vinhataria vinhedo vinheta vinho vinicola vinil vinte vintem viola violacao violador violao violar violencia violento violeta violino violoncelo vip vir vira viracao virada virado viragem virago virar viravolta virgem virginal virgindade virgula viril virilha virilidade virola virose virtual virtualidade virtude virtuose virtuoso virulencia virulento virus visao visar viscera visceral visconde viscosidade viscoso viseira visgo visguento visibilidade visionario visita visitacao visitante visitar visivel vislumbrar vislumbre viso visor vista visto vistoria vistoriar vistoso visual visualizacao visualizar vital vitalicio vitalidade vitamina vitela vitelo vitima vitimar vitimizar vitoria vitoriar vitorioso vitral vitreo vitrificar vitrina vitrine vitriolo vituperar vituperio viuva viuvez viuvo viva vivacidade vivaz viveiro vivencia vivenciar viver vivida vivido vivificar viviparo vivo vizinhanca vizinho " +
+      "via viabilidade viabilizar viacao viaduto viagem viajante viajar vial vianda viatura viavel vibora vibracao vibrador vibrar vibratil vibratorio vicariato vicario vice vicejar vicinal vicio viciado viciar vicioso vicissitude vico vida vide videira video vidente vidraca vidrado vidrar vidreiro vidrilho vidro vieira viela viena vies viga vigamento vigarice vigario vigarista vigencia vigente viger vigesimo vigia vigianca vigiar vigilia vigor vigorar vigoroso vil vila vilania vilao vilarejo vileza vilipendiar vilipendio vime vinagre vinagreira vinagrete vincar vinco vinculacao vincular vinculo vinda vindicacao vindicar vindima vindimar vindo vindouro vinganca vingar vingativo vinha vinhaca vinhataria vinhedo vinheta vinho vinicola vinil vinte vintem viola violacao violador violao violar violencia violento violeta violino violoncelo vip vir vira viracao virada virado viragem virago virar viravolta virgem virginal virgindade virgula viril virilha virilidade virola virose virtual virtualidade virtude virtuose virtuoso virulencia virulento virus visao visar viscera visceral visconde viscosidade viscoso viseira visgo visguento visibilidade visionario visita visitacao visitante visitar visivel vislumbrar vislumbre viso visor vista visto vistoria vistoriar vistoso visual visualizacao visualizar vital vitalicio vitalidade vitamina vitela vitelo vitima vitimar vitimizar vitoria vitoriar vitorioso vitral vitreo vitrificar vitrina vitrine vitriolo vituperar vituperio viuva viuvez viuvo viva vivacidade vivaz viveiro vivencia vivenciar viver vivida vivido vivificar viviparo vivo vizinhanca vizinho " +
       "vo voar vocabulario vocabulo vocacao vocal vocalico vocalizar vocativo voce vociferar vodka vogal vogar volancia volante volatil volatilizar volei voleibol voleio volicao volitivo voltagem voltar voltear volteio volto volubel volume volumoso voluntariado voluntario voluntarioso volupia voluptuoso volver vomitar vomito vontade voo voracidade voragem voraz vos vosso vota votacao votante votar votivo voto vovo voz vozeirao vozerio vulcanico vulcanizar vulcao vulgar vulgaridade vulgarizar vulgata vulgo vulnerar vulneravel vulto vultoso vultuoso vulva " +
       "watt web webcam western whisky wifi workshop " +
       "xadrez xale xama xamanismo xampu xango xara xarque xaxim xeque xereta xeretar xerez xerife xerocar xerox xexeu xi xia xiita xilindro xilofone xilogravura xingar xingamento xisto xixi xodo xoxo xu xucro " +
@@ -456,7 +616,16 @@
       el.textContent = msg;
       el.style.borderColor = borderColor || "#FFD700";
       el.style.display = "block";
-      toastTimer = setTimeout(() => { el.style.display = "none"; }, 2800);
+      toastTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
+    }
+
+    function pulseResultsCard() {
+      const panel = document.getElementById("resultsPanel");
+      if (!panel) return;
+      panel.classList.remove("pulse-result");
+      void panel.offsetWidth;
+      panel.classList.add("pulse-result");
+      setTimeout(() => panel.classList.remove("pulse-result"), 600);
     }
 
     function normalizeText(str) {
@@ -477,9 +646,9 @@
     async function loadDictionary() {
       const statusEl = document.getElementById("dictStatus");
       wordList = BUILTIN_WORDS.map(w => ({ raw: w, norm: normalizeText(w) }));
-      statusEl.textContent = `📚 Base PT-BR interna ativa (${wordList.length.toLocaleString("pt-BR")} palavras)`;
+      statusEl.textContent = `📚 Base PT-BR (${wordList.length.toLocaleString("pt-BR")} palavras)`;
 
-      // Carrega automaticamente o dicionário completo se você subir 'palavras-ptbr.txt' na mesma pasta
+      // Carrega automaticamente a base gigante se você subir 'palavras-ptbr.txt' na pasta Flashcards/
       try {
         const res = await fetch("./palavras-ptbr.txt", { cache: "force-cache" });
         if (res.ok) {
@@ -496,7 +665,7 @@
               }
             }
             wordList = full;
-            statusEl.textContent = `🟢 Base completa PT-BR ativa (${wordList.length.toLocaleString("pt-BR")} palavras)`;
+            statusEl.textContent = `🟢 Base completa (${wordList.length.toLocaleString("pt-BR")} palavras)`;
             statusEl.style.color = "#4CAF50";
           }
         }
@@ -504,18 +673,34 @@
     }
 
     function switchTab(tab) {
-      document.getElementById("tabSearch").style.display = (tab === "search") ? "block" : "none";
-      document.getElementById("tabAI").style.display = (tab === "ai") ? "block" : "none";
-      document.getElementById("tabBtnSearch").classList.toggle("active", tab === "search");
-      document.getElementById("tabBtnAI").classList.toggle("active", tab === "ai");
+      currentTab = tab;
+      const isSearch = (tab === "search");
+
+      document.getElementById("panelSearchForm").style.display = isSearch ? "block" : "none";
+      document.getElementById("panelAiForm").style.display = isSearch ? "none" : "block";
+
+      document.getElementById("searchResultsWrap").style.display = isSearch ? "block" : "none";
+      document.getElementById("aiResultsWrap").style.display = isSearch ? "none" : "block";
+
+      document.getElementById("tabBtnSearch").classList.toggle("active", isSearch);
+      document.getElementById("tabBtnAI").classList.toggle("active", !isSearch);
+      document.getElementById("tabBtnSearch").setAttribute("aria-selected", String(isSearch));
+      document.getElementById("tabBtnAI").setAttribute("aria-selected", String(!isSearch));
+
+      document.getElementById("resultsTitle").innerHTML = isSearch
+        ? `<i class="fas fa-list-ul"></i> Resultados da Busca`
+        : `<i class="fas fa-robot"></i> Sugestões do Professor Chico`;
+
+      document.getElementById("sendAiToDraftBtn").style.display = (!isSearch && lastAiText) ? "inline-flex" : "none";
     }
 
     function clearSearch() {
       ["inLetters", "inStarts", "inEnds", "inSeq", "inExclude", "inMinLen", "inMaxLen"].forEach(id => {
         document.getElementById(id).value = "";
       });
-      document.getElementById("searchResults").innerHTML =
-        `<span style="color:#888;">Campos limpos. Digite as letras ou filtros e clique em <strong>Buscar Palavras</strong>.</span>`;
+      document.getElementById("resultBadge").textContent = "Pronto";
+      document.getElementById("searchResultsWrap").innerHTML =
+        `<span style="color:#888;">Campos limpos. Preencha os filtros à esquerda e clique em <strong>BUSCAR PALAVRAS</strong>.</span>`;
     }
 
     function addWordToDraft(word) {
@@ -524,6 +709,15 @@
       draft.value = draft.value.trim() ? `${draft.value.trim()}\n${upper} = ` : `${upper} = `;
       draft.focus();
       showLocalToast(`"${upper}" enviado para o rascunho!`);
+    }
+
+    function sendLettersToAI(letters) {
+      switchTab("ai");
+      const formatted = letters.toUpperCase().split("").join(", ");
+      document.getElementById("aiInput").value = `Criar mnemônico usando exatamente estas letras/iniciais: ${formatted}`;
+      document.getElementById("aiStyle").value = "frase";
+      document.getElementById("resultBadge").textContent = "IA pronta";
+      showLocalToast("Iniciais enviadas! Clique em GERAR COM PROFESSOR CHICO.", "#FFD700");
     }
 
     function runSearch() {
@@ -538,9 +732,13 @@
       const minLen = parseInt(document.getElementById("inMinLen").value, 10) || 0;
       const maxLen = parseInt(document.getElementById("inMaxLen").value, 10) || 99;
 
-      const resBox = document.getElementById("searchResults");
+      const resBox = document.getElementById("searchResultsWrap");
+      const badge = document.getElementById("resultBadge");
+
       if (!rawLetters && !starts && !ends && !seq && !exclude && !minLen && maxLen === 99) {
-        resBox.innerHTML = `<span style="color:#FFD700;">Preencha ao menos um campo acima para pesquisar.</span>`;
+        badge.textContent = "Vazio";
+        resBox.innerHTML = `<span style="color:#FFD700;">Preencha ao menos um campo à esquerda para pesquisar.</span>`;
+        pulseResultsCard();
         return;
       }
 
@@ -586,16 +784,28 @@
       compat.sort((a, b) => a.length - b.length || a.localeCompare(b));
 
       const total = exact.length + compat.length;
+      badge.textContent = `${total} resultado${total === 1 ? "" : "s"}`;
+      pulseResultsCard();
+
       if (total === 0) {
-        resBox.innerHTML = `<span style="color:#ff7675;">Nenhuma palavra encontrada. Dica: use a aba <strong>Gerar com Professor Chico</strong> para criar uma frase mnemônica com essas iniciais!</span>`;
+        resBox.innerHTML = "";
+        const msg = document.createElement("p");
+        msg.style.cssText = "color:#ff7675; margin-bottom:10px;";
+        msg.textContent = "Nenhuma palavra única do dicionário contém essa combinação exata de letras.";
+        resBox.appendChild(msg);
+
+        if (rawLetters.length >= 2) {
+          const shortcutBtn = document.createElement("button");
+          shortcutBtn.type = "button";
+          shortcutBtn.className = "btn-pull";
+          shortcutBtn.innerHTML = `<i class="fas fa-robot"></i> Criar frase mnemônica com "${rawLetters.toUpperCase()}" no Professor Chico`;
+          shortcutBtn.onclick = () => sendLettersToAI(rawLetters);
+          resBox.appendChild(shortcutBtn);
+        }
         return;
       }
 
       resBox.innerHTML = "";
-      const info = document.createElement("div");
-      info.style.cssText = "font-size:0.8em; color:#aaa; margin-bottom:6px;";
-      info.textContent = `Encontradas ${total} palavra(s) — clique para enviar ao rascunho:`;
-      resBox.appendChild(info);
 
       const renderGroup = (title, list, isExact, limit) => {
         if (list.length === 0) return;
@@ -615,14 +825,15 @@
 
         if (list.length > limit) {
           const more = document.createElement("div");
-          more.style.cssText = "font-size:0.78em; color:#888; margin-top:4px;";
-          more.textContent = `...e mais ${list.length - limit} palavras. Use os filtros para refinar.`;
+          more.style.cssText = "font-size:0.78em; color:#888; margin-top:5px;";
+          more.textContent = `...e mais ${list.length - limit} palavras. Use os filtros de tamanho ou letras para refinar.`;
           resBox.appendChild(more);
         }
       };
 
       renderGroup("🎯 Anagramas Exatos (mesmas letras):", exact, true, 40);
-      renderGroup("📝 Palavras Compatíveis (mais curtas primeiro):", compat, false, 100);
+      renderGroup("📝 Palavras Compatíveis (mais curtas primeiro):", compat, false, 120);
+      resBox.scrollTop = 0;
     }
 
     // --- PONTE SEGURA COM O FLASHCARDS.HTML PAI ---
@@ -638,7 +849,7 @@
       const content = document.getElementById("aiInput").value.trim();
       const style = document.getElementById("aiStyle").value;
       if (!content) {
-        showLocalToast("Digite os termos ou clique em 'Puxar do Card Atual'.", "#f39c12");
+        showLocalToast("Digite os termos ou clique em 'Puxar Conteúdo do Card Atual'.", "#f39c12");
         return;
       }
       if (!IS_EMBEDDED) {
@@ -647,7 +858,8 @@
       }
       document.getElementById("aiGenerateBtn").disabled = true;
       document.getElementById("sendAiToDraftBtn").style.display = "none";
-      document.getElementById("aiResults").innerHTML =
+      document.getElementById("resultBadge").textContent = "Gerando...";
+      document.getElementById("aiResultsWrap").innerHTML =
         `<span style="color:#FFD700;"><i class="fas fa-spinner fa-spin"></i> Professor Chico montando mnemônicos...</span>`;
 
       window.parent.postMessage({ type: "CHICO_MNEM_ASK_AI", content, style }, "*");
@@ -703,12 +915,17 @@
 
       if (data.type === "CHICO_MNEM_AI_RESULT") {
         document.getElementById("aiGenerateBtn").disabled = false;
-        const out = document.getElementById("aiResults");
+        const out = document.getElementById("aiResultsWrap");
         if (data.ok && data.text) {
           lastAiText = data.text;
           out.textContent = lastAiText;
-          document.getElementById("sendAiToDraftBtn").style.display = "block";
+          document.getElementById("resultBadge").textContent = "Sugestões prontas";
+          if (currentTab === "ai") {
+            document.getElementById("sendAiToDraftBtn").style.display = "inline-flex";
+          }
+          pulseResultsCard();
         } else {
+          document.getElementById("resultBadge").textContent = "Erro";
           out.textContent = data.error || "Não foi possível consultar o Professor Chico agora.";
         }
       }
@@ -723,7 +940,13 @@
       }
     });
 
-    // Se aberto fora dos Flashcards (ex: página avulsa), ajusta os rótulos
+    // Fecha o modal ao pressionar Esc mesmo com o foco dentro do iframe
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && IS_EMBEDDED) {
+        window.parent.postMessage({ type: "CHICO_MNEM_CLOSE" }, "*");
+      }
+    });
+
     if (!IS_EMBEDDED) {
       document.getElementById("pullCardBtn").style.display = "none";
       document.getElementById("saveNotesBtn").innerHTML = `<i class="fas fa-copy"></i> COPIAR MNEMÔNICO`;

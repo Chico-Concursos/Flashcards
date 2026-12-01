@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratório de Mnemônicos - Chico Concursos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #111111;
+      color: #EDEDED;
+      font-family: 'Roboto', sans-serif;
+      padding: 14px 16px 20px 16px;
+      min-height: 100vh;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.8em;
+      color: #aaa;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #262626;
+    }
+
+    .status-bar a {
+      color: #D2AC47;
+      text-decoration: underline;
+    }
+
+    .status-bar a:hover {
+      color: #F7EF8A;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px 12px;
+      background: #171717;
+      color: #ccc;
+      border: 1px solid #303030;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.92em;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: #D2AC47;
+      color: #fff;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #D2AC47, #F7EF8A, #AE8625);
+      color: #0D0D09;
+      border-color: #FFD700;
+      box-shadow: 0 3px 12px rgba(210, 172, 71, 0.3);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field label {
+      display: block;
+      color: #FFD700;
+      font-size: 0.82em;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .field input,
+    .field select,
+    textarea {
+      width: 100%;
+      padding: 8px 10px;
+      background: #161616;
+      color: #ffffff;
+      border: 1px solid #333;
+      border-radius: 6px;
+      font-size: 0.92em;
+      font-family: 'Roboto', sans-serif;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    textarea:focus {
+      border-color: #FFD700;
+      box-shadow: 0 0 8px rgba(255, 215, 0, 0.2);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85em;
+      color: #ccc;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #D2AC47, #F7EF8A, #AE8625);
+      color: #0D0D09;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.94em;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 3px 12px rgba(210, 172, 71, 0.25);
+    }
+
+    .btn-gold:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 16px rgba(210, 172, 71, 0.45);
+    }
+
+    .btn-gold:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    .btn-dark {
+      background: #1A1A1A;
+      color: #E0E0E0;
+      border: 1px solid #353535;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.92em;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-dark:hover {
+      background: #242424;
+      border-color: #D2AC47;
+      color: #FFD700;
+    }
+
+    .btn-small {
+      background: #1C1C1C;
+      color: #F7EF8A;
+      border: 1px solid #D2AC47;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.8em;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-small:hover {
+      background: #2A2410;
+    }
+
+    .results-box {
+      background: #0B0B0B;
+      border: 1px solid #2A2A2A;
+      border-radius: 8px;
+      padding: 10px 12px;
+      max-height: 195px;
+      overflow-y: auto;
+      margin-top: 12px;
+      font-size: 0.92em;
+      line-height: 1.45;
+    }
+
+    .group-title {
+      font-size: 0.82em;
+      font-weight: 700;
+      color: #FFD700;
+      margin: 8px 0 5px 0;
+    }
+
+    .word-chip {
+      display: inline-block;
+      background: #1B1B1B;
+      color: #F3F3F3;
+      border: 1px solid #383838;
+      border-radius: 6px;
+      padding: 4px 9px;
+      margin: 3px;
+      font-size: 0.88em;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .word-chip:hover {
+      background: #2B2410;
+      border-color: #FFD700;
+      color: #FFD700;
+    }
+
+    .word-chip.exact {
+      border-color: #D2AC47;
+      color: #F7EF8A;
+      font-weight: 700;
+    }
+
+    .save-section {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #2C2C2C;
+    }
+
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 15, 15, 0.96);
+      color: #fff;
+      border: 1px solid #FFD700;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 0.88em;
+      font-weight: 500;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.8);
+      z-index: 9999;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="localToast" class="toast"></div>
+
+  <div class="status-bar">
+    <span id="dictStatus">📚 Carregando dicionário PT-BR...</span>
+    <a href="https://www.palavras.net/" target="_blank" rel="noopener noreferrer">
+      Abrir Palavras.net em nova aba ↗
+    </a>
+  </div>
+
+  <!-- Abas -->
+  <div class="tabs">
+    <button id="tabBtnSearch" class="tab-btn active" onclick="switchTab('search')">
+      <i class="fas fa-search"></i> Buscador de Palavras
+    </button>
+    <button id="tabBtnAI" class="tab-btn" onclick="switchTab('ai')">
+      <i class="fas fa-robot"></i> Gerar com Professor Chico
+    </button>
+  </div>
+
+  <!-- ABA 1: BUSCADOR DE PALAVRAS -->
+  <div id="tabSearch">
+    <div class="grid-2">
+      <div class="field" style="grid-column: 1 / -1;">
+        <label for="inLetters">Com estas letras / iniciais (ex.: L I M P E ou C, R, S):</label>
+        <input type="text" id="inLetters" placeholder="Digite as iniciais dos itens que quer juntar..."
+          onkeydown="if(event.key==='Enter') runSearch();">
+      </div>
+
+      <div class="field">
+        <label for="inStarts">Começa com:</label>
+        <input type="text" id="inStarts" placeholder="Ex.: ca" onkeydown="if(event.key==='Enter') runSearch();">
+      </div>
+
+      <div class="field">
+        <label for="inEnds">Termina com:</label>
+        <input type="text" id="inEnds" placeholder="Ex.: ao" onkeydown="if(event.key==='Enter') runSearch();">
+      </div>
+
+      <div class="field">
+        <label for="inSeq">Contém esta sequência:</label>
+        <input type="text" id="inSeq" placeholder="Ex.: mp" onkeydown="if(event.key==='Enter') runSearch();">
+      </div>
+
+      <div class="field">
+        <label for="inExclude">Sem estas letras:</label>
+        <input type="text" id="inExclude" placeholder="Ex.: x z k" onkeydown="if(event.key==='Enter') runSearch();">
+      </div>
+
+      <div class="field">
+        <label for="inMinLen">Mínimo de letras:</label>
+        <input type="number" id="inMinLen" min="2" max="25" placeholder="Qualq.">
+      </div>
+
+      <div class="field">
+        <label for="inMaxLen">Máximo de letras:</label>
+        <input type="number" id="inMaxLen" min="2" max="25" placeholder="Qualq.">
+      </div>
+    </div>
+
+    <label class="checkbox-row">
+      <input type="checkbox" id="chkIgnoreAccents" checked>
+      Ignorar acentos na busca (recomendado para siglas e iniciais)
+    </label>
+
+    <div class="btn-row">
+      <button onclick="runSearch()" class="btn-gold" style="flex: 2;">
+        <i class="fas fa-search"></i> BUSCAR PALAVRAS
+      </button>
+      <button onclick="clearSearch()" class="btn-dark" style="flex: 1;">
+        Limpar
+      </button>
+    </div>
+
+    <div id="searchResults" class="results-box">
+      <span style="color:#888;">
+        Digite as iniciais ou filtros acima e clique em <strong>Buscar Palavras</strong>. Ao clicar em qualquer resultado, a palavra vai direto para o seu rascunho abaixo.
+      </span>
+    </div>
+  </div>
+
+  <!-- ABA 2: PROFESSOR CHICO (IA) -->
+  <div id="tabAI" style="display: none;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+      <label for="aiInput" style="color:#FFD700; font-size:0.84em; font-weight:700;">
+        Termos, incisos ou conteúdo para memorizar:
+      </label>
+      <button id="pullCardBtn" type="button" class="btn-small" onclick="requestCurrentCard()">
+        <i class="fas fa-download"></i> Puxar do Card Atual
+      </button>
+    </div>
+
+    <textarea id="aiInput" rows="3"
+      placeholder="Ex.: Legalidade, Impessoalidade, Moralidade, Publicidade, Eficiência (ou clique em 'Puxar do Card Atual')..."></textarea>
+
+    <div class="field" style="margin: 10px 0;">
+      <label for="aiStyle">Tipo de mnemônico:</label>
+      <select id="aiStyle">
+        <option value="misto">3 opções variadas (Sigla + Frase + Associação)</option>
+        <option value="sigla">Apenas Siglas / Palavras com as iniciais</option>
+        <option value="frase">Apenas Frases Mnemônicas (Acrósticos)</option>
+        <option value="historia">Associação Visual / História Curta</option>
+      </select>
+    </div>
+
+    <button id="aiGenerateBtn" onclick="requestAIMnemonic()" class="btn-gold" style="width: 100%;">
+      <i class="fas fa-magic"></i> GERAR COM PROFESSOR CHICO
+    </button>
+
+    <div id="aiResults" class="results-box" style="white-space: pre-wrap;">
+      <span style="color:#888;">O Professor Chico vai criar sugestões sob medida para memorizar este ponto do edital.</span>
+    </div>
+
+    <button id="sendAiToDraftBtn" onclick="copyAiToDraft()" class="btn-dark"
+      style="display:none; width:100%; margin-top:8px;">
+      <i class="fas fa-arrow-down"></i> Enviar sugestão para o rascunho abaixo
+    </button>
+  </div>
+
+  <!-- RASCUNHO E SALVAR -->
+  <div class="save-section">
+    <label for="draftText" style="display:block; color:#FFD700; font-size:0.84em; font-weight:700; margin-bottom:5px;">
+      <i class="fas fa-sticky-note"></i> Seu Mnemônico (para salvar em Minhas Anotações):
+    </label>
+    <textarea id="draftText" rows="3"
+      placeholder="Clique nas palavras encontradas acima ou escreva seu mnemônico final aqui..."></textarea>
+
+    <div class="btn-row" style="margin-top:10px;">
+      <button id="saveNotesBtn" onclick="requestSaveToNotes()" class="btn-gold" style="flex: 2;">
+        <i class="fas fa-save"></i> SALVAR NAS ANOTAÇÕES
+      </button>
+      <button onclick="copyDraftClipboard()" class="btn-dark" style="flex: 1;">
+        <i class="fas fa-copy"></i> Copiar
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const IS_EMBEDDED = (window.self !== window.top);
+    let wordList = [];
+    let lastAiText = "";
+    let toastTimer = null;
+
+    // Base rápida PT-BR integrada (funciona imediatamente)
+    // Se você subir um arquivo 'palavras-ptbr.txt' na mesma pasta Flashcards/, ele carrega automaticamente +200 mil palavras.
+    const BUILTIN_WORDS = (
+      "abacate abelha aberto abismo abono abrigo acao acaso acerto acido acima aco acordo acude adaga adeus adubo afeto afinal agora agua aguia ajuda alarme alca alce alvo amado amargo ambar amigo amor ancora anel anjo anta antes anzol apego apelo apito apoio aposta arado arame arara arco area areia argola arma aroma arroz arte asilo astro atalho ativo atlas atomo ator atrair atual audio aula aura autor auxilio aval avanco aveia avental aviao aviso avo azul " +
+      "bacia bacon baia bala balao balde baleia balsa banco banda banho banzai barao barato barba barco barra barro base basta batata batom bau bazar bebe beco beijo beira bela beleza bem bento berco berro besta betume bicho bico bife bigode bilhete bingo bioma biscoito bispo bloco blusa boa boato bobo boca bode boia bola boldo bolha bolo bolsa bolso bomba bonde bone bonus borda borra bossa bota botao bote boto braco brado brasa bravo brecha brejo breve briga brilho brinde brisa broca broto bruxa bucha bufalo bufe bula bule bunda buque buraco burro busca busto " +
+      "cabana cabeca cabelo cabide cabo cabra caca cacau cacho caco cada cadeia cadeira caderno cafe caibro caida caixa caju calca caldo calma calor calvo cama camara camelo camera caminho camisa campo canal cancao caneca canela caneta canhao cano canoa cansar canto capa capaz capela capim capitao capote capuz cara caracol caramba carater caravana carimbo carne caro carona carpa carreta carro carta carteira cartaz carvao casa casaco casal casca casco caso caspa castelo casulo catraca cauda caule causa cautela cavalo caverna cebola cedo cedro cego ceia cela celebre celula cena censo cento centro cerca cerco cereja cerne certo cerveja cervo cesar cesta cesto cetim cetro ceu cha chaga chama chamine chance chao chapa chapeu charada charme charuto chassi chato chave chefe cheia cheiro cheque chiado chiclete chico chifre chile chinelo chip chique chita choco chope choque choro chuchu chumbo chupeta chuva ciclo cidadao cidade cidra cifra cigano cigarra cigarro cilada cilio cima cimento cinco cine cinema cinto cinza cipo ciranda circo circulo cirio cisma cisne cita citacao ciume civil clara clareza clarim claro classe clava clave clero clima clipe clique clone cloro clube coala cobaia coberta cobica cobra cobre cobrir coca cocar cocega coco codigo coelho coeso cofre cogumelo coisa colar colchao coleira coleta colheita colina colirio colmeia colmo colo colono colorir coluna comanda comando combate combo comer cometa comicio comida comigo comite comum concha conde conduta cone conexao confete confia confim conhaque conjuge conta contato conte conto contra controle conves convite copa copo coque coral corcel corda cordao cordel coreto coringa coroa corpo correta corrida corte cortejo coruja corvo cosmo costa costas costela costura cota cotia coto couve cova covil coxa cozinha cracha cranio cratera cravo creche credo creme crenca crepe cresce crespo cria criada crianca criar crime crina crise cristal crivo croqui crosta crua cruel crueza cruz cruzeiro cuba cubo cuca cuco cueca cuia cuidado culpa culto cume cunha cunho cupim cupom cura curativo curia curioso curral curso curta curto curva curvo custo cutia " +
+      "dado dama danca dardo data debito decada decimo decoro decreto dedo defeito defesa degrau deitar deixar deleite delito delta demais demora dengo denso dente dentro depois dezena dia diabo diadema dialogo diamante diaria diario dica dieta digno dilema diluvio dinheiro diploma dique direito direita direto disco disputa dito diurno diva divida divina divino divisa divo doacao dobra dobre doce docil dogma doido dolar dolo doma domar dominio domo dona dono dor dormir dorso dose dote dourado doutor doze draga dragao drama dreno droga drone dual ducha duelo duende dueto duna dupla duplo duque dura duracao durar duro duvida duzia " +
+      "ebano eclipse eco edema edicao edital edito editor educa efeito eficacia efemero egua eixo ela elastico elefante eleger eleito elenco elipse elite elmo elo elogio emana emenda ementa emir emocao empate empenho empada empresa encaixe encanto enchente encosta endosso energia enfado enfase enfim engate engenho enigma enlace enorme enredo ensaio ensino entao ente entulho envio enxada enxame enxofre enxoval enxuto enzima epico epoca equacao equipe era erario ereto erguer ermida erva ervilha erro escada escala escama escape escarpa escola escolta escombro escopo escora escova escrita escuro escudo esfera esfinge esforco esgoto esgrima esmalte esmola espaco espada espanto espelho espera espesso espeta espia espiga espinha espinho espiral espirito espora esporte esposa espuma esquina esta estado estalo estampa estante estaca estagio estatua este esteira estepe esterco estetica estigma estilo estima estio estiva estofo estojo estomago estopa estoque estorvo estrada estrago estrela estreia estria estribo estrofe estrondo estudo estufa etapa etario eterno etica etico etnia ethos etilico euforia eureka euro evasao evento eventual evita evoluir exagero exame exato exausto excesso exceto exemplo exercito exilio eximio exito exodo expede expele expira expor expresso expulso extase extenso externo extinto extra extrato extremo " +
+      "fabrica fabula faca facanha face faceta facil facao fada fado fagote faixa fala falange falcao falencia falha falir falso falta fama familia famoso fanfarra fantasma farao farda fardo farelo farinha faringe faro farofa farol farpa farra farsa farta farto fase fatal fatia fator fatura fauna fava favela favo favor faxina fazenda fazer fe febre fecha fecho fedor feicao feijao feio feira feito feixe fel felino feliz felpa feltro femea femur fenda feno fera ferida feriado ferir feroz ferpa ferro ferrugem fertil fervura festa festejo fetal fetiche feto feudo fiacao fiado fiador fianca fiapo fiar fibra ficcao ficha fico fiel figa figado figo figura fila file fileira filete filhote filho filial filme filtro fim finado final finca findo fineza fingir fino finta fio firma firme firmeza fisco fisga fisica fisico fissura fita fivela fixar fixo flacido flagelo flagra flama flanco flanela flauta flecha flexao floco flor flora floral floresta florim florir fluente fluido fluir fluxo fobia foca foco fofo fofoca fogao fogo foguete fole folego folha folheto folia fome fomenta fone fonte fora forca forja forma formato formiga formoso formula forno foro forra forro forte fortuna forum fosca fosco fosforo fossa fosso foto foz fraco frade fraga fragil fragor fralda frango franja franqueza frasco frase fraude freio freira frente fresa fresca fresco frete frevo frieza frio frisa friso frita frito frivolo fronha frota fruir fruta fruto fuba fuga fugaz fugir fulano fulgor fuligem fumaca fumante fumar fumo funcao funda fundar fundo funeral fungo funil furacao furar furia furioso furna furo furor furto fusa fusao fusca fusivel fuso futebol futil futuro fuxico " +
+      "gabarito gado gafe gago gaiola gaita gala galao galaxia galera galeria galgo galho galinha galo galope gama gamba game gamela gana gancho gangorra gangue ganho ganir ganso garagem garapa garbo garca garcom garfo gargalo garganta garimpo garoa garota garoto garra garrafa garupa gas gasolina gasto gata gateira gatilho gato gaucho gaveta gaviao gaza gaze gazela gazeta geada gel gelada gelado geleia geleira gelo gema gemeo gemido gene general genero genese gengiva genial genio genro gente gentil geografia geologia geracao geral gerar gerencia germe gesto gibao gibi gigante gilete gincana ginga girafa girassol girar giro giz glaciar glande glandula gleba global globo gloria glosa glossario glote glicose glutao gnomo goela goiaba goias gol gola gole goleada goleiro golfe golfinho golpe goma gomo gongo gorila gorjeio gorjeta gorro gosma gostar gosto gostoso gota goteira gotico governo gozar gozo graca grade gradil grado grafia grafico grafite gralha grama gramado grampo grana granada grande granito granja grao grato grau grava gravacao gravata grave graveto gravida gravo graxa grego grelha gremio greta greve grife grifo grilo gringo gripe grisalho grita grito grosa grota grotesco grude grumo grunhido grupo gruta guache guapo guarda guardiao guarida guarita guaxinim guerra guia guiche guilhotina guinada guincho guirlanda guisa guisado guitarra gula guloso gume guri guru " +
+      "habil habilidade habito habitat habitar halo haltere hangar haras harem harpa hasta haste haver hediondo hegemonia helice helio hematoma hemisferio hemorragia heranca herdeiro heresia heretico heroi heroico heroina herpes hertz hiato hibrido hidra hidratar hidraulica hidrico hidro hidrogenio hiena hierarquia higiene hilario himen hino hiper hipico hipnose hipocrisia hipodromo hipopotamo hipotese hirsuto histeria historia historico hoje holofote homem homenagem homicida homicidio homonimo honesto honra honrado honroso hora horario horda horizonte hormonio horror horta hortela horto hospede hospicio hospital hoste hostia hostil hotel hulha humano humilde humildade humor humus " +
+      "iate ibero ibis icone iconico idade ideal ideia idem identico idilio idioma idiota idolo idoneo idoso igarape ignaro igneo ignicao ignobil ignorar igreja igual ilha ilhota ilicito ilimitado iludir ilusao ilustre ima imagem imanente imaturo imbecil imbuir imediato imenso imergir imersao imigrante iminente imitacao imitar imovel imolar imoral imortal impacto impar imparcial impavido impecavel impedir impelir imperio impeto impiedoso impio implacar implante implicar implorar impor importe imposto impotente imprensa improbo improprio impune impuro imundo imune imutavel inabil inacao inapto inato incauto incendio incenso incerto incessante inchar incidente incidir incipiente incisao incisivo incitar inclinar incluir incolor incomodo inconcluso inconteste increu incubar incutir indagar indebito indecente indefeso indelevel indene index indicar indice indigeno indigno indigo indireto indocil indole indulto industria inedito inercia inerte inevitavel inexato infame infamia infancia infante infarto infeccao infeliz inferior inferno infiel infiltrar infinito inflamado inflar infligir influir influxo info informe infracao infringir infundir infusao ingenuo ingerir ingreme ingresso inibir inicial iniciar inicio inimigo iniquo injecao injuria injusto inocente inocular inodoro inofensivo inoperante inoportuno inquerito inquieto inquilino inquirir insano inscricao inseto insidia insigne insignia insinuar insipido insistir insolente insolito insoluvel insonia inspecao inspirar instavel instalar instante instar instigar instinto instituir instruir instrumento insula insulina insulto insumo intacto integra integral integro inteira inteiro intelecto intencao intenso intento interacao interino interior intermedio interno interpor intervalo intervir intestino intimo intitular intocavel intoleravel intrepido intriga intrinseco introduzir intruso intuicao intuito inundar inusitado inutil invadir invalido invariavel invasao invectiva inveja invencivel inventar invento invernal inverno inverso inverter investigar invicto inviolavel invisivel invocar involucro invulneravel iodo ioga iogurte ion ipe ira irado irar iris irma irmao ironia irreal irredutivel irregular irrelevante irreparavel irrevogavel irrigar irritar isca isencao isento islamismo isolado isolar isonomia isotopo isqueiro isso istmo item itinerario " +
+      "jabuti jaca jacare jaco jade jaguar jamanta jamais jambo janela jangada jantar japao jaqueta jarda jardim jargao jarra jarro jasmim jato jaula javali jazer jazida jazigo jeito jejum jiboia jilo jipe joalheria joaninha joelho jogada jogador jogar jogo joia joio jongo jornada jornal jorrar jorro jota jovem jovial juba jubileu jubilo judas judeu judiciario judo jugo juiz juizo jujuba julgar julho jumento junco jungir junho junior junta juntar junto jurar juri juridico jurista juro jus justa justeza justica justo juta juvenil juventude " +
+      "kaiser karaoke karate kart ketchup kiwi kungfu " +
+      "la labareda labia labio labirinto labor labuta laca laco laconico lacrar lacre lactacao lacteo lacuna ladeira ladino lado ladrao lagarta lagarto lago lagoa lagosta lagrima laico laje lama lambada lamber lambida lamento lamina lampada lampejo lampiao lanca lancar lance lanche lanco lanterna lapa lapela lapidar lapide lapis lapso lar laranja lareira larga largada largar largo laringe larva lasca lascar lascivo laser lasso lastima lastro lata latao latejar latente lateral latex latido latim latino latir latitude lato lauda laude laudo lava lavabo lavadeira lavagem lavar lavoura lavra lavrador lavrar laxante lazer " +
+      "leal lealdade leao lebre lecionar ledo legado legal legar legenda legiao legislar legista legitimo legua legume lei leigo leilao leira leitao leite leito leitor leitura lema lembrar lembrete leme lemure lenco lencol lenda lendario lenha lenhador lenho lenitivo lente lentidao lentilha lento leoa leopardo lepra leque ler lerdo lesao lesar lesma leso leste letal letargia letra letreiro leucemia leva levada levado levante levar leve leveza leviano levitar lexico lhe liana liame liberal liberar liberdade libertar libido libra licao licenca liceu licitacao licito licor lida lidar lide lider lideranca lido liga ligacao ligado ligar ligeiro lilas lima limao limar limbo limiar liminar limitar limite limo limoeiro limpe limpeza limpo lince linchar linda lindeza lindo linha linhagem linho lino liquidar liquido lira lirico lirio liso lisonja lista listra lisura literal literario litigar litigio litio litro litoral liturgia livido livrar livraria livre livreiro livreto livro lixa lixar lixeira lixo loa loba lobato lobinho lobisomem lobo lobulo local localidade locar locucao locutor lodo lodoso logica logico logo logro loja lojista lombo lona longa longe longevidade longinquo longo longitude lontra lorde lorota losango lotacao lotar lote loteria loto louca louco loucura loura louro lousa louvar louvavel louvor lua luar lubrificar lucidez lucido lucro ludibriar ludico lufa lufada lugar lugubre lula lume lumiar luminaria luminoso lunar lunatico luneta lupa lupulo luso lustrar lustre lustro luta lutador lutar luto luva luxacao luxar luxo luxuoso luxuria luz luzir " +
+      "maca macaco macaneta macarrao macete machado macho machucar macico maciez macio maco macro macula macular madama madame madeira madeixa madona madrasta madre madrinha madrugada madrugar maduro mae maestro mafia magico magia magica magistral magistrado mago magoa magoar magote magreza magro maior maioria mais maiuscula majestade major mal mala malabar malandro malaria maldade maldicao maldito maleavel maleficio maleta malha malhar malho malicia maligno maloca malogro malote malta malte maluco malva malvado mama mamae mamadeira mamao mamar mamilo mamona mamute mana manada manancial manar manca mancada mancar mancebo mancha manchar manco manda mandado mandamento mandar mandarim mandato mandibula mandioca mando manejo manequim manga mangue mangueira manha manhoso mania maniaco manicomio manifesto manilha manipular manivela manjar manjedoura mano manobra mansao mansidao manso manta manteiga manter mantilha manto manual manufatura manuscrito manutencao mao mapa maquete maquiagem maquiar maquina mar maracuja maraja maranha marasmo maratona maravilha marca marcacao marcador marcar marcenaria marcha marchar marcial marco mare marechal maresia marfim margarida margem marginal maria marido marimba marinha marinheiro marinho marionete mariposa marisco maritimo marmelada marmelo marmita marmore marmota marola maroto marques marra marreco marreta marrom marte martelo martir martirio marujo mas mascar mascara mascarar mascote masculino masmorra massa massacre massagem massivo mastigar mastro mata matadouro matagal matanca matar mate matematica materia material maternal materno matilha matinal matine matiz mato matriarca matricula matriz matrona maturar maturidade matuto mau mausoleu maxila maximo mazela me meada meandro mecanica mecanico mecha medalha medalhao media mediacao mediador medial mediana mediano mediar medico medida medidor medio mediocre meditar medula medo medonho medrar medroso medusa megera meigo meio mel melado melancia melancolia melao melena melhora melhorar melodia melro membrana membro memoria memoravel mencao mencionar mendigar mendigo menear menino meninge menos mensagem mensageiro mensal mensurar mental mente mentir mentira mentiroso mentol mentor mera mercado mercadoria mercante mercantil merce mercenario merecer merecido merenda mergulhar mergulho meridiano merito meritorio mero mes mesa mesada mescla mesclar mesmo mesquinho messe messias mestico mestre mestria meta metabolismo metade metal metalico metamorfose metafora metano meteorito meteoro meter meticuloso metido metodo metodologia metonimia metralha metrica metrico metro metropole meu mexer mexerica mexerico mexida mexilhao mezanino miado miar miasma mica miccao micro microbio microfone midia mielina migalha migrar mil milagre milenio milha milhao milhar milho milicia miliciano milimetro militar milonga mima mimar mimica mimico mimo mimoso mina minar mineiro mineral minerio mingau mingua minguado minguar minha minhoca mini miniatura minimo ministerio ministro minoria minotauro minucia minucioso minusculo minuta minuto miolo miope miopia miragem mirante mirar miriade mirim mirra mirrar misantropo misera miseravel miseria misericordia misero miss missa missal missao missil missiva misterio misterioso mistica mistico misto mistura misturar mitico mito mitologia mitra miudeza miudo mix mobila mobiliar mobilia mobilizar moca mocada mocambo mocidade mochila moco moda modelar modelo moderado moderar moderno modesto modinha modismo modo modorra modular modulo moeda moedor moela moenda moer mofo mogno moinho moita mola molar moldar molde moldura mole moleiro moleque molestar molestia moleza molhado molhar molhe molho molusco momento momo monarca monarquia monastico moncao monge monitor monja mono monoculo monogamia monograma monolito monologo monopolio monotonia monotono monstro montanha montante montar monte monticulo monumento moqueca mora morada moradia morador moral moralidade morango morar moratoria morbidez morbido morcego mordaca mordaz morder mordida mordomia mordomo moreia morena moreno morfeu morfina morfologia morgado moribundo moringa mormente morno morosidade moroso morro mortal mortalha mortalidade mortandade morte morteiro mortificar mortuario mosca mosquito mossa mostarda mosteiro mostra mostrador mostrar mota mote motel motim motivar motivo moto motocicleta motor motorista motriz mouro mover movel movimento muco muda mudanca mudar mudez mudo mufa mugido mugir mui muito mula mulata mulato muleta mulher multa multar multiplo multidao mumia mundano mundial mundo municao municiar municipe municipio munido munir mural muralha murar murchar murcho murmurar murmurio muro murro musa muscular musculo museu musgo musica musical musico mussarela mutacao mutante mutavel mutilar mutirao mutua mutuario mutuo " +
+      "nabo nacao nacar nacional nada nadador nadar nadega nado nafta naipe namorada namorado namorar namoro nana nanar nanico nanquim nao narciso narcose narcotico nardo nariz narra narracao narrador narrar narrativa nasal nascente nascer nascido nascimento nata natacao natal natalino nativo nato natural natureza nau naufragar naufragio naufrago nausea nausear nautica nautico naval navalha nave navegacao navegador navegar navio nebular neblina nebulosa nebuloso necessario necessidade necrologio necropole necropsia nectar nefando nefasto negacao negar negativa negativo negocio negra negro negrume nem nenem nene neo neofito neon neonato neoplasia nervo nervoso nervura nesga neste neta neto neuronio neurose neutral neutro nevada nevar nevasca neve nevoa nevoeiro nexo nicho niquel nina ninar ninfa ninho nitidez nitido nitrato nitrogenio nitroso nivel nivelar no nobel nobre nobreza nocao nocaute nocivo nodo nodoa nodulo nogueira noitada noite noiva noivado noivo nomade nome nomeacao nomear nomenclatura nominal nona nono nora nordeste norma normal normalidade noroeste norte nortear nos nostalgia nota notacao notar notario notavel noticia noticiar noticiario notificar notorio noturno nova novidade novato nove novela novelo novembro novena noventa novica novico novilha novilho novo noz nu nuance nubente nublado nublar nuca nuclear nucleo nudez nulo numeral numerar numerico numero numeroso nunca nuncio nupcia nupcial nutricao nutrir nutritivo nuvem " +
+      "oasis obcecar obeso obice obito obituario objecao objetar objetivo objeto obliquo obliterar oblongo oboe obra obrar obreiro obrigacao obrigado obrigar obrigatorio obsceno obscuro obsequio observar observavel obsessao obsoleto obstaculo obstante obstar obstinado obstruir obter obtuso obus obvio oca ocarina ocasiao ocasional ocaso ocidental ocidente ocio ociosidade ocioso oco ocre octogono ocular oculos ocultacao ocultar oculto ocupacao ocupar ocorrer ocorrencia ode odiar odio odioso odisseia odor oeste ofegar ofender ofensa ofensiva ofensor oferecer oferenda oferta oficial oficiar oficina oficio ofidio ofuscar ogiva ogro oitava oitavo oitenta oito ola olaria oleiro oleo oleoso olfato olhar olho olimpiada olimpico oliva oliveira olmo ombreira ombro omega omissao omisso omitir onca onda onde ondear ondular onerar oneroso onibus onipotente onipresente onisciente onivoro onix ontem onze opa opaco opala opcao operacional operar operario opereta opinar opiniao opio opor oportuno oposicao opositor oposto opressao opressor oprimir oprobrio optar optativo optica optico opulencia opulento opus ora oracao oraculo orador oral oralidade orar oratorio orbe orbita orca orcamento orcar ordeiro ordem ordenar ordenha ordinal ordinario orelha orfa orfanato orfao organico organismo organizacao organizar orgao orgia orgulho orgulhoso orientacao orientador oriental orientar oriente orificio origem original originar oriundo orla orlar ornamento ornar orquestra orquidea ortiga ortodoxo ortografia ortopedia orvalho os oscar oscilar osculo osmose ossada ossario osseo osso ossudo ostensivo ostentacao ostentar ostra ostracismo otario otica otico otimismo otimista otimo otite ou ourico ourives ouro ousadia ousado ousar outeiro outono outorga outorgar outra outrem outro outrora outubro ouvidor ouvidoria ouvir oval ovario ovacao ovacionar ovelha ovino oviparo ovo oxala oxidacao oxidar oxido oxigenio ozonio " +
+      "pa paca pacato pachorra paciencia paciente pacifico paco pacto pactuar padaria padecer padrao padrasto padre padrinho padroeiro paga pagador pagamento paganismo pagao pagar pagina pagode pai paiol pairar pais paisagem paisano paixao pajem pala palacete palacio paladar palafita palanque palavra palheta palco palestra paleto palha palhaco palhoca palidez palido palma palmada palmeira palmilha palmo palpar palpebra palpite palpitar palustre pampa panaca panaceia panama panca pancada pancreas panda pandeiro panela panfleto panico pano panorama pantanal pantano panteao pantera pantufa pao papa papagaio papaia papai papal papao papar papel papelada papelao papelaria papila papiro papo papoula paquera paquerar par para parabola parada paradeiro paradigma parado paradoxo parafrase parafuso paragem paraiso paralelo paralisar paralisia parametro paranoico parapeito parar parasita parcela parcial parco pardo parear parecer paredao parede parelha parelho parente parentela parentesco pareo paria parir parlamento paroquia parodia paroxismo parque parte parteira particao participar particula particular partida partido partir partitura parto parceria parceiro parvo pascoa pasmar pasmo pasquim passa passada passado passagem passageiro passar passarinho passaro passatempo passe passear passeata passeio passiva passivel passivo passo pasta pastel pastilha pasto pastor pastoral pastorear pata pataca patada patamar pate patina patinar patins patio pato patologia patota patrao patria patriarca patricio patrimonio patroa patrocinar patrocinio patrulha patua pau paulada pausa pausar pauta pautar pave pavao pavilhao pavio pavo pavor pavoroso paz " +
+      "pe peao peca pecado pecador pecar pecuaria peculio pecunia pecuniario pedaco pedagogia pedal pedalar pedante pediatra pedido pedir pedra pedregulho pedreira pedreiro pedrisco pega pegada pegar pegajoso peitar peito peitoral peixe peixaria pejorativo pela pelada pelado pelagem pelar pele peleja pelejar pelica pelicula pelicano pelo pelota pelotao pelourinho pelucia peludo pena penacho penal penalidade penalti penar penca pendao pendencia pender pendente pendular pendulo pendurar penedo peneira peneirar penetra penetrar penha penhasco penhor penhora penhorar penicilina peninsula penitencia penitente penoso pensamento pensar pensao pensativo penso pente penteado pentear penugem penultimo penumbra pepino pepita pequeno pera peralta perambular perante perca perceber percepcao percevejo percurso percorrer percussao perda perdao perder perdicao perdido perdigao perdiz perdoar perdurar pereba perecer perecivel peregrino perene peremptorio perfeicao perfeito perfil perfilar perfumar perfume perfurar pergaminho pergunta perguntar pericia periclitar perigo perigoso perimetro periodo periodico peripetia periquito perito perjurar perjurio perla permanente permanecer permeavel permear permissao permitir permuta permutar perna pernada pernalta pernil pernoitar pernoite peroba perola perorar perpetrar perpetuar perpetuo perplexo perquirir perseguir perseverar persiana persistir persona personagem pessoal pessoa perspectiva perspicaz persuadir pertencer perto perturbar peru perua peruca perverso perverter pesada pesado pesadelo pesagem pesar pesca pescar pescaria pescoco peso pesponto pesquisa pesquisar pessego pessimismo pessimista pessimo pestana pestanejar peste pestilento petala petardo peteca peteleco peticao peticionar petisco petiz petreo petroleo petulancia petulante pia piada piado piao piar piano pianista pica picada picadeiro picado picante picar picareta picaro piche pico picole picota picote picuinha piegas piedade piedoso pier pifar pifio pijama pila pilar pilastra pilao pilha pilhagem pilhar piloto pilula pimenta pimentao pimento pimpolho pina pinaculo pinca pincel pincelar pinga pingar pingente pingo pingue pinguim pinha pinhao pinheiral pinheiro pinho pino pinta pintado pintar pinto pintor pintura pio piolho pioneiro pior piorar piora pipa pipeta pipoca pique piquenique piquete pira piramide piranha pirao pirar pirata pirataria pires pirilampo pirraca pirralho pirueta pisa pisada pisar piscina piscar pisco piso pista pistao pistola piteira pito pitoresco pivete pivo pixe pizza " +
+      "placa placar placebo placenta placidez placido plaga plagiar plagio plaina plaino planar planeta planicie planilha plano planta plantacao plantar plantao plantio plaqueta plasma plastica plastico plataforma platina platino plato platonico plausivel plebe plebeu plebiscito pleitear pleito plenaria plenario plenilunio plenitude pleno pleonasmo pletora pleura plexo plica pluma plumagem plural pluralidade pluvial pluvioso pneu pneumonia po pobre pobreza poca pocao poco poda podador podar poder poderoso podio podre podridao poema poesia poeta poetico poetisa pois polaco polar polaridade polca pole polegada polegar polemica polemico polen polia policia policial polidez polido poligamia poliglota poligono polio polir politeismo politica politico polpa poltrao poltrona poluicao poluir polvo polvora pomada pomar pomba pombo pomelo pomo pompa pomposo ponche poncho ponderar ponderavel pondero ponta pontada pontal pontao pontape pontaria ponte ponteira ponteiro pontificado pontifice pontilhar pontinho ponto pontuacao pontual pontuar pop popa popular populoso por porao porca porcao porco porfia poro poroso porque porrada porre porrete porta portador portagem portal portao portar portaria portatil porte porteira porteiro portento portico porto portugues porventura porvir pos posar posicao positivo posse possessao possessivo possessorio possibilidade possivel possuidor possuir posta postar poste postergar posterior posteridade postico postigo posto postural postura potavel pote potencia potencial potentado potestade potro pouca pouco poupanca poupar pousada pousar pouso povo povoacao povoado povoar praca pracinha prado praga praguejar praia prancha prancheta pranto prata prataria prateleira pratica praticante praticar pratico prato praxe prazer prazo pre preambulo precario precatado precatorio precaucao precaver prece precedencia preceder preceito preceptor precioso precipicio precipitar precipuo precisao precisar preciso preco precoce preconceito preconizar precursor predador predial predica predicado predicao predilecao predileto predio predispor predizer predominar preeminente preencher prefacio preferencia preferir prefixo prega pregacao pregador pregao pregar prego preguica preguicoso preito prejuizo prelado preliminar prelio prelo preludio prematuro premeditar premiacao premiar premio premissa premunir prenda prendado prender prenha prenhe prenome prensa prensar prenunciar prenuncio preocupacao preocupar preparacao preparar preparo preponderar preposicao preposto prepotencia prerrogativa presa presbiterio presbitero prescindir prescrever prescricao presenca presenciar presente presentear preservacao preservar presidencia presidente presidio presidir presilha preso pressa pressagiar pressagio pressao pressentimento pressentir pressionar presso pressupor prestacao prestador prestar prestavel preste prestes presteza prestigio prestimo presto presumido presumir presuncao presuntivo presunto pretencao pretendente pretender pretensao pretensioso pretenso preterir preterito pretexto preto pretor pretoria prevalecer prevaricar prevencao prevenir preventivo prever previa previo previsao previsivel prezar prezado prima primado primaria primario primata primavera primazia primeira primeiro primevo primicia primitivo primo primordial primor primoroso princesa principal principe principio prior priorado prioridade prisao prisioneiro prisma privacao privacidade privado privar privativo privilegio pro proa probabilidade provavel problema probidade probo procedencia proceder procedimento processo procissao proclama proclamar procriar procura procuracao procurador procurar prodigalidade prodigio prodigo producao produtor produzir produto proeza profanar profano profecia proferir professar professor profeta profetico proficiencia proficuo profugo profundidade profundo profusao profuso progenie progenitor prognostico programa progredir progresso proibicao proibir projecao projetar projetil projeto prol prole proletario proliferar prolixo prologo prolongar promessa prometer prometido promissao promissoria promiscuo promocao promotor promover promulgacao promulgar pronominal pronome prontidao pronto prontuario pronuncia pronunciar propagacao propaganda propagar propalar propender propensao propenso propiciar propicio propina propor proporcao proporcional proposito proposta proprio propugnar propulsao prorrogacao prorrogar prorrumpir prosa prosaico proscenio proscrever proscricao proselito prosodia prospectar prospecto prosperar prosperidade prospero prosseguir prostata prostracao prostrar protagonista protecao proteger proteico proteina protelar protese protestante protestar protesto protocolo proton prototipo protuberancia prova provacao provador provar provedor proveito proveitoso proveniencia proveniente provento prover proverbio providencia providenciar provido provincia provincial provir provisao provisorio provocacao provocar proximo prudencia prudente prumo prurido psicanalise psicologia psicologo psicopata psicose psique psiquiatra puberdade pubere publicacao publicano publicar publicidade publico pudera pudico pudim pudor pueril pugilista pugna pugnar puir pujanca pujante pular pulga pulha pulmao pulmonar pulo pulpito pulsacao pulsar pulseira pulso pulverizar puma puncao puncionar pundonor pungente pungir punhado punhal punho punicao punir punivel pupila pupilo pura pureza purga purgacao purgante purgar purgatorio purificacao purificar purismo puritano puro purpura purulento pus pusilanime pustula putativo putrefacao putrido puxada puxado puxao puxar " +
+      "quadra quadrado quadrante quadrar quadricula quadril quadrilha quadrinho quadro quadrupede quadruplo qual qualidade qualificacao qualificar qualquer quando quantia quantidade quanto quao quarenta quarentena quaresma quarta quarteirao quartel quarteto quarto quartzo quase quati quatorze quatro quebra quebrada quebrado quebranto quebrar queda quedar queijo queima queimada queimado queimadura queimar queixa queixar queixo queixume quem quente quentura quepe querela querer querubim quesito questao questionar questionario quiabo quica quiche quietacao quietar quieto quietude quilate quilha quilo quilograma quilombo quilometro quimera quimica quimico quimono quina quindim quinhao quinhentos quinquenio quinta quintal quinteto quinto quinze quinzena quiosque quiproco quisto quitacao quitanda quitar quite quitute quixote quociente quorum quota quotidiano " +
+      "ra raba rabanada rabanete rabeca rabia rabino rabiscar rabisco rabo rabugento raca racao racha rachadura rachar raciocinio racional racismo racista raquete radar radiacao radial radiante radiar radical radicar radio radioativo radiografia radiola rafia rajar rajada rala ralar ralador rale ralho ralo rama ramada ramagem ramal ramalhete ramificacao ramificar ramo rampa rancho rancido ranco rancor rangido ranger ranho ranhura rap rapa rapadura rapar rapariga rapaz rape rapidez rapido rapina raposa raposo rapto raptar raquitico raquitismo rara raramente rarear rarefeito raridade raro rasa rasante rasar rasca rascar rascunho rasgado rasgao rasgar rasgo raso raspa raspadeira raspagem raspar rasta rasteira rasteiro rastejar rastelo rastrear rastro rata ratada ratar ratazana ratear rateio ratificacao ratificar rato ratoeira ravina razao razia razoavel " +
+      "re reabastecer reabilitar reabrir reacao reacionario reagente reagir reajustar reajuste real realcar realce realeza realidade realizar realmente reanimar reaparecer reaproveitar reaquecer rearmar reassumir reatar reativar reator reaver rebaixar rebanho rebarba rebater rebelar rebelde rebeldia rebeliao rebentar rebento rebitar rebite reboar rebocar reboco rebolar rebolico reboque rebote recado recaida recair recalcar recalque recamara recambiar recanto recapitular recarga recarregar recatado recatar recato recear receio receita receitar recem recender recensear recente recepcao recepcionar receptaculo receptar receptivo receptor recessao recesso rechear recheio rechacar recibo reciclar recife recinto recipiente reciproco recita recital recitar reclamacao reclamar reclame reclinar reclusao recluso recobrar recobrir recolher recolhimento recomecar recomendacao recomendar recompensa recompensar recompor recompra reconciliar recondito reconduzir reconhecer reconhecido reconquistar reconsiderar reconstruir recontar recontro reconvocar recordar recorrer recortar recorte recostar recozer recreacao recrear recreativo recreio recriminar recruta recrutar recuar recuo recuperacao recuperar recurso recusa recusar redacao redarguir redator rede redencao redentor redigir redimir redoma redondeza redondo reducao reduto redutor reduzir reeleger reeleicao reembolsar reembolso reencontrar reencontro reenviar reerguer reescrever reestruturar refazer refeicao refeitorio refem referencia referendar referendo referente referir refletir reflexao reflexivo reflexo reflorestar refluxo refogar reforma reformar reformular reforcar reforco refracao refratar refratario refrao refrear refrega refrescar refresco refrigerante refrigerar refugiar refugio refugo refulgente refulgir refundir refutar rega regaco regador regalia regar regata regato regencia regente reger regiao regicida regime regimento regional registrar registro rego regozijar regozijo regra regrar regressao regressar regresso regua regulacao regulador regulamento regular regularidade regularizar regulatorio regurgitar rei reimprimir reinado reinar reincidencia reincidir reino reintegrar reiterar reivindicacao reivindicar rejeicao rejeitar rejuntar rejunte relacao relacionar relampago relampejar relance relapso relatar relatorio relativo relato relaxamento relaxar reler relevancia relevante relevar relevo relicario religiao religioso relinchar relincho reliquia relogio relutancia relutante relutar reluzente reluzir relva relvado remada remador remanescer remanso remar rematar remate remediar remedio remela rememorar remendar remendo remessa remeter remetente remexer remir remissao remissivo remisso remitir remo remocao remodelar remoer remoinho remonta remontar remoque remorder remorso remoto remover remuneracao remunerar rena renascer renascimento renda rendado rendar render rendeira rendicao rendimento rendoso renegar renitente renome renomado renovacao renovar rentavel rente reocupar reordenar reorganizar reorientar repagar reparar reparo reparticao repartir repassar repasse repasto repelao repelente repelir repente repentino repercussao repercutir repertorio repeticao repetir repicar repique repisa repisar repleto replica replicar repolho repontar repor reportagem reportar reporter repousar repouso repovoar repreender repreensao represa represar represalia representacao representante representar repressao repressivo repressor reprimir reprochar reproche reproducao reproduzir reprovacao reprovar reptil republica republicano repudiar repudio repugnancia repugnante repugnar repulsa repulsao repulsivo reputacao reputar repuxar repuxo requeijao requentar requerer requerimento requiem requintado requintar requinte requisito res rescaldo rescindir rescisao resenha resenhar reserva reservado reservar reservatorio resfriado resfriar resgatar resgate resguardar resguardo residencia residencial residente residir residuo resignacao resignar resiliencia resina resinoso resistencia resistente resistir resma resmungar resmungo resolucao resoluto resolver respeitador respeitar respeitavel respeito respiracao respirar respiro resplandecer resplendor responder responsa responsavel resposta resquicio ressabiado ressaca ressalto ressalva ressalvar ressarcimento ressarcir ressecar ressecado resseguro ressentimento ressentir ressoar ressonancia ressonar ressurgir ressurreicao ressuscitar restabelecer restante restauracao restaurador restaurante restaurar restea restituicao restituir resto restricao restringir restritivo restrito resultado resultar resumo resumir resvalar resvalo retaguarda retalhar retalho retaliacao retaliar retardado retardamento retardar retardo reter retencao retentiva reticencia reticente retidao retificacao retificar retilineo retina retinto retinir retiracao retirada retirante retirar retiro reto retocar retomar retorcer retorica retorico retornar retorno retorquir retracao retrair retranca retratacao retratar retrato retreta retribuicao retribuir retro retroativo retroceder retrocesso retrogrado retrospectiva retrospecto retrovisor reu reuniao reunir reumatismo revalidar revel revelacao revelar revelia revenda revender rever reverberar reverencia reverenciar reverendo reverente reversao reversivel reverso reves revesar revestimento revestir revezamento revezar revigorar revirar reviravolta revisao revisar revisor revista revistar reviver revoada revoar revogacao revogar revolta revoltado revoltante revoltar revolto revoltoso revolucao revolucionar revolver reza rezar " +
+      "riacho riba ribalta ribanceira ribeira ribeirao ribeirinho rica ricaco rico ricochete ricota ridente ridicularizar ridiculo rifa rifar rifle rigidez rigido rigor rigoroso rijo rima rimar rim rincao ringue rinoceronte rio ripa ripar riposta riqueza rir risa risada risivel risco riscar riso risonho risoto rispidez rispido rito ritual rival rivalidade rivalizar rixa rizoma robalo robe robo robustecer robustez robusto roca rocar rocha rochedo rochoso rocio roco rococo roda rodada rodado rodagem rodape rodar rodear rodeio rodela rodizio rodo rodopiar rodopio rodovia rodoviario roedor roer rogado rogacao rogar rogativa rogo rojao rojar rol rola rolamento rolar rolda roldana role roleta rolha rolico rolo roma romance romancear romancista romano romantica romantico romantismo romaria rombo rombudo romeiro romper rompante rompimento ronca roncador roncar ronco ronda rondar ronha ronronar rosa rosacea rosado rosario rosca roseira roseo roseta rosna rosnar rosto rota rotacao rotativo roteiro rotina rotineiro roto rotula rotular rotulo rotunda rotundo roubar roubo rouco roufenho roupa roupagem roupao rouparia roupeiro rouquidao rouxinol roxo rua rubi rublo rubor ruborizar rubrica rubricar rubro rude rudeza rudimentar rudimento ruela rufa rufar rufiao rufo ruga rugido rugir rugoso ruido ruidoso ruim ruina ruindade ruinoso ruiva ruivo ruma rumar ruminante ruminar rumo rumor rumorejar runa runico rupia ruptura rural russa russo rustico rutilante rutilar rutilo " +
+      "sa sabado sabao sabatico sabatina sabedoria saber sabia sabichao sabida sabido sabiamente sabio saboaria sabonete sabor saborear saboroso sabotagem sabotar sabre sabugo saca sacada sacado sacana sacar sacarina sacarose saci saciar saciedade saco sacola sacolejar sacra sacramental sacramento sacrario sacrifical sacrificar sacrificio sacrilegio sacrilego sacro sacrossanto sacudida sacudir sadico sadio sadismo safado safar safena safira safo safra saga sagacidade sagaz sagrado sagrar sagu saguao sagui saia saibro saida saido sair sal sala salada salame salamandra salao salario saldar saldo saleiro saleta salgado salgar salgueiro saliencia saliente salina salino saliva salivar salmao salmo salmoura salobre salpicar salpico salsa salsicha salsinha saltador saltar saltear saltitar salto salubre salutar saudacao saudade saudar saudavel saude saudoso sauna sauva salva salvacao salvador salvaguarda salvaguardar salvamento salvar salvavel salve salvo samambaia samba sambar sambista samurai sanacao sanar sanatorio sanavel sanca sancao sancionar sandalia sandeu sandice sanduiche saneamento sanear sanefa sanfona sangrar sangria sangramento sangue sanguessuga sanguinario sanguineo sanha sanidade sanitario sao sapa sapata sapatada sapataria sapateado sapatear sapateiro sapatilha sapato sapeca sapecar sapiencia sapo saque saquear saqueador sarabanda sarado sarampo sarau sarca sarcastico sarcasmo sarcofago sarda sardinha sargento sarja sarjeta sarna sarnento sarrafo sarro satanas satanico satelite satira satirico satirizar satisfacao satisfatorio satisfazer satisfeito saturacao saturar saturno saxofone sazonal " +
+      "se seara sebe sebento sebo seca secador secagem secante secar secao secessao seco secrecao secretar secretaria secretario secreto sectario sector secular secularizar seculo secundar secundario seda sedacao sedar sede sedentario sedento sediar sedicao sedicioso sedimento sedoso seducao sedutor seduzir sega segar segmento segmentar segredar segredo segregacao segregar seguida seguido seguidor seguimento seguinte seguir segunda segundo seguranca segurar seguridade seguro seio seis seiscentos seita seiva seixo sela selado selagem selar selecao selecionar seletivo seleto seletor selim selo selva selvagem selvageria selvatico semaforo semana semanal semantica semantico semblante semeadura semear semelhante semelhanca semen semente sementeira semestral semestre semi semiarido semicirculo semideus seminario seminarista seminu semiologia semiotica semita semitom semivogal semovente sempre sena senado senador senao senatorial senda sendeiro senha senhor senhora senhoria senhoril senhorio senil senilidade senior seno sensacao sensacional sensatez sensato sensibilidade sensibilizar sensivel sensitivo sensor sensorial sensual sensualidade sentada sentado sentar sentenca sentenciar sentido sentimento sentir sentinela senzala sepala separacao separar separata separavel sepsia septeto septico septo sepulcral sepulcro sepultamento sepultar sepultura sequaz sequela sequencia sequencial sequer sequestrar sequestro sequidao sequioso sequito ser serafim serao sereia serenata serenar serenidade sereno seriado serial seriar serie seriedade seringa seringal seringueira serio sermao seroso serpe serpente serpentear serpentina serra serrado serragem serralheiro serrano serrar serraria serrilha serro serrote sertanejo sertao serva servente serventia serventuario servical servico servidor servil servilismo servir servo sesmaria sessao sessenta sesta sestro seta sete setecentos setembro setenta setimo setor setorial seu seva severidade severo sevicia seviciar sexo sexagenario sexismo sexta sextante sexteto sexto sexual sexualidade " +
+      "show si siames sibila sibilante sibilar sibilo sic sicario sideral siderurgia sidra sifao sifilis sigla sigma significado significar significativo signo silaba silabico silenciador silenciar silencio silencioso silex silhueta silica silicio silicone silo silva silvestre silvicola silvicultura silvo sim simbiose simbolico simbolismo simbolo simetria simetrico similar similaridade similitude simio simonia simpatia simpatico simpatizar simples simpleza simplicidade simplificar simplorio simposio simulacao simulacro simulado simulador simular simultaneo sina sinagoga sinal sinalizacao sinalizar sinapse sincero sinceridade sincope sincretismo sincronia sincronizar sincrono sindicancia sindicante sindicar sindicato sindico sindrome sineta sinfonia sinfonico singela singeleza singelo singrar singular singularidade sinistro sino sinodal sinodo sinonimia sinonimo sinopse sinoptico sintatico sintaxe sintese sintetico sintetizar sintoma sintomatico sintonia sintonizar sinuosidade sinuoso sirene siri sirio sisa sisal sismico sismo siso sisudo sistema sistematico sistole sitiante sitiar sitio sito situacao situar " +
+      "so soada soar sob soba sobaco sobejar sobejo soberana soberania soberano soberba soberbo sobra sobrancelha sobrar sobre sobreaviso sobrecarga sobrecarregar sobrehumano sobreiro sobreloja sobremesa sobrenatural sobrenome sobrepor sobreposicao sobrescrever sobrescrito sobressair sobressalente sobressaltar sobressalto sobretudo sobrevir sobrevivencia sobrevivente sobreviver sobrevoar sobrevoo sobriedade sobrinha sobrinho sobrio soca socar socavar soco socorrer socorro soda sodio sofa sofisticacao sofisticado sofisticar sofisma sofismar sofista sofrego sofrer sofrimento sofrivel sogra sogro soja sol sola solapa solapar solar solario solda soldado soldador soldar soldo soleira solene solenidade solenizar soletrar solicita solicitacao solicitar solicito solicitude solidao solidariedade solidario solidez solidificar solido soliloquio solista solitaria solitario solo solsticio soltar solteirao solteiro solto soltura solucao solucionar solucar soluco soluvel solver som soma somar somatico sombra sombreado sombrear sombreiro sombrio somenos somente sonambulo sonata sonda sondagem sondar soneca sonegacao sonegar soneto sonhador sonhar sonho sonico sono sonolencia sonolento sonoridade sonorizar sonoro sonsice sonso sopa sopapo sopesar sopitar soporifero soprador soprar soprano sopro soquete soro sororidade sorrateiro sorrir sorriso sorte sorteado sortear sorteio sortida sortido sortilegio sortimento sortudo sorumbatico sorver sorvete sosia soslaio sossegado sossegar sossego sota sotaque sotaina sotao sotavento soterramento soterrar soterro soturno sova sovaco sovar sovietico sovina sozinho " +
+      "spa status sua suada suado suar suave suavidade suavizar sub subalterno subaquatico subclasse subconsciente subdelegado subdiretor subdividir subemprego subentender subestimar subgrupo subida subir subitamente subito subjugar subjuntivo sublegenda sublevacao sublevar sublinhar sublimacao sublimar sublime subliminar sublocar submarino submergir submersao submerso submeter submissao submisso subordinacao subordinar subornar suborno subproduto subrogacao subrogar subscrever subscricao subsecao subsequente subsidiar subsidiario subsidio subsistir subsolo substancia substancial substantivo substabelecer substituicao substituir substituto substrato subtenente subterfugio subterraneo subtipo subtitulo subtotal subtracao subtrair suburbano suburbio subvencao subvencionar subversao subversivo subverter succao suceder sucedaneo sucessao sucessivo sucesso sucessor sucinto suco suculento sucumbir sucuri sucursal sucata sudario sudeste sudoeste sudorese sueco sueste sufixo sufocacao sufocante sufocar sufoco sufragio sufragar sugestao sugestionar sugerir sugestivo suicida suicidar suicidio suino suica suico sujeicao sujeira sujeitar sujeito sujo sul sulcar sulco sulfato sulfeto sulista sultana sultao suma sumarento sumario sumico sumidouro sumir sumo sumptuoso sumula sunga suores super superacao superar superavit superdotado superficie superficial superfluo supermercado superpor superpotencia supersticao supersticioso superveniente supervisao supervisionar supervisor supino suplantar suplementar suplemento suplencia suplente suplica suplicante suplicar supliciar suplicio supor suportar suportavel suporte suposicao suposto supradito suprimento suprir supremo supressao suprimir supuracao supurar surda surdez surdina surdir surdo surf surfar surfe surgir surra surrar surrateiro surreal surrealismo surripiar surta surtar surtir surto suscetivel suscitar suspeicao suspeita suspeitar suspeito suspensao suspender suspensivo suspenso suspirar suspiro sussurrar sussurro sustar sustenido sustentacao sustentaculo sustentar sustentavel sustento susto sutaque sutia sutil sutileza sutura suturar suvenir " +
+      "ta taba tabaco tabacaria tabela tabelar tabeliao taberna tabernaculo tabique tablado tablete tabloide taboa taboca tabu tabua tabuada tabula tabular taca tacada tacanho tacape tacar tacha tachar tacho tacito taciturno taco tafeta tagarela tagarelar tagarelice taiga tainha taipa tal tala talao talar talco talento talentoso talha talhada talhante talhar talharim talhe talher talho talisma talo talude talvez tamandua tamanco tamanho tamara tamareira tamarindo tambem tambor tamborete tamboril tampa tampao tampar tampo tampouco tana tanga tangencia tangenciar tangente tanger tangerina tangivel tango tanque tanta tanto tao tapa tapada tapado tapagem tapar tapear tapecaria tapeceiro tapera tapete tapioca tapir tapume taquara taquicardia taquigrafia tara tarado tarantela tarantula tarar tarda tardanca tardar tarde tardio tardo tarefa tarefeiro tarifa tarifar tarimba tarja tarjar tarol tarrafa tarraxar tarro tarso tartamudo tartaruga tartaro tarugo tasca tascar tataravo tatear tatil tato tatu tatuagem tatuar taurino tautologia taverna taxa taxacao taxar taxativo taxi taximetro taxista taxonomia tchau te tea tear teatral teatro teca tecelagem tecelao tecer tecidual tecido tecla teclado teclar tecnica tecnico tecnologia tedio tedioso teflon tegumento teia teima teimar teimosia teimoso tela telao tele telefonia telefonar telefone telegrafo telegrama telepatia telescopio televisao telha telhado telheiro tema tematica tematico temente temer temerario temeridade temeroso temivel temor tempera temperado temperamento temperanca temperar temperatura tempero tempestade tempestivo tempestuoso templario templo tempo temporada temporal temporalidade temporao temporario temporizar tenacidade tenaz tenca tencao tencionar tenda tendao tendencia tendencioso tender tenebroso tenencia tenente tenia tenis tenor tensao tenso tenta tentacao tentaculo tentador tentar tentativa tento tenue tenuidade teocracia teologia teologo teorema teoria teorico teorizar tepido tequila ter terapia terapeutico terca tercario tercar terceirizar terceiro terco terebintina tergal terma termal termica termico terminal terminar termino termo termometro termostato ternario terno ternura terra terraco terracota terraqueo terreal terremoto terrenal terreno terreo terrestre terrina terrivel territorio terror terrorismo terrorista terso tese tesoura tesouraria tesoureiro tesouro testa testada testador testamento testar teste testemunha testemunhar testemunho testiculo testo testosterona teta tetano teteia teto tetra texto textil textual textura tez " +
+      "ti tia tiara tibia tibio tica ticao tico tida tido tiete tifo tigela tigre tijela tijolo til tilapia tilintar tilo timao timbo timbrar timbre timidez timido timo timoneiro timpano tina tingimento tingir tinha tinhoso tinido tinir tino tinta tintim tinto tintura tio tipico tipificar tipo tipografia tipografo tique tira tirada tirado tiragem tirana tirania tiranico tiranizar tirano tirante tirar tiritar tiro tirocinio tiroteio tisana tisnar tita titia titio titilar titulo titubeante titubear " +
+      "to toa toada toalha toalhete toante toar toca tocador tocaia tocante tocar tocha toco toda todavia todo toga togado toicinho tojo tola tolda toldar toldo tolerancia tolerante tolerar toleravel tolete tolher tolhido tolice tolo tom toma tomada tomado tomador tomar tomate tomba tombamento tombar tombo tomo tomografia tona tonalidade tonel tonelada tonica tonico tonificar tonsura tonta tonteira tontice tonto tontura top topada topar topazio tope topete topico topografia toponimia toque tora toracico torax torcao torcedor torcedura torcer torcida torcido tordo tormenta tormento torna tornada tornar tornear torneio torneira torniquete torno tornozelo toro torpe torpedear torpedo torpeza torpor torra torrada torrado torrao torrar torre torrencial torrente torrido torso torta torto tortuosidade tortuoso tortura torturar torvo tosa tosador tosar tosco tosse tossir tosta tostado tostao tostar total totalidade totalitario totalizar totem touca touceira toucinho toupeira tour tourada tourear toureiro touro toxemia toxicidade toxico toxina " +
+      "trabalhador trabalhar trabalho trabalhoso trabuco traca tracado tracao tracar tracejar traco tradicao tradicional traducao tradutor traduzir trafegar trafego traficante traficar trafico tragar tragedia tragico trago trair traicao traicoeiro traidor traje trajar trajeto trajetoria tralha trama tramar trambolho tramela tramitacao tramitar tramite trampa tranca trancado trancar tranco tranquila tranquilidade tranquilizar tranquilo transa transacao transar transbordar transcender transcorrer transcrever transcricao transcurso transe transeunte transferencia transferir transfigurar transformacao transformar transfuga transfusao transgredir transgressao transicao transigir transitar transitivo transito transitorio translacao transladar translado translucido transmissao transmissor transmitir transmutar transparecer transparencia transparente transpirar transplante transplantar transpor transportar transporte transposicao transtornar transtorno transudar transversal transverter transviar trapa trapaca trapacear trapaceiro trapalhada trapalhao trapezio trapiche trapo traque traqueia traquejo traquete traquina tras traslado traspassar traste tratada tratado tratamento tratar tratativa tratavel trato trator trauma traumatico traumatismo trava travamento travanca travar trave travessa travessao travessia travesso travessura travo trazer treco tregua treinar treinamento treino trejeito trela trelica trema trem tremedeira tremeluzir tremendo tremer tremido tremo tremor trempe tremular tremulo trena treno trepa trepadeira trepador trepar trepidacao trepidar tres tresloucado tresnoitar trespasse treta treva trevo treze tria triade triagem triangulo tribo tribuna tribunal tribuno tributacao tributar tributario tributo trica tricar triceps triciclo trico tricotar tridente trienal trienio trifasico triga trigemeo trigesimo trigo trilha trilhador trilhao trilhar trilho trilogia trimestral trimestre trina trinado trinar trinca trincar trincheira trinco trindade trinta trio tripa tripe triplice triplicar triplo tripode tripudiar tripulacao tripulante tripular trique trisavo triste tristeza tritao triturar triunfo triunfal triunfante triunfar trivial trivia troa troar troca trocadilho trocador trocar troco trofeu troglodita troia troiano trole trolha tromba trombada trombeta trombone trombose trona tronar troncho tronco trono tropa tropecao tropecar tropeco tropel tropeiro tropical tropico trotar trote trotinete trouxa trova trovador trovao trovejar trovoada truque truco trufa trufado trunfar trunfo trupe truta " +
+      "tu tuba tubarao tuberculose tuberoso tubo tubular tucano tucho tudo tufao tufo tugir tuia tule tulha tulipa tumba tumefacao tumescer tumido tumor tumulto tumultuar tuna tunda tundra tunel tunica tupi tuque turba turbacao turbante turbar turbilhao turbina turbo turbulencia turbulento turca turco turfa turgido turismo turista turistico turma turno turquesa turra turrao turvar turvo tutano tutear tutela tutelar tutor tutoria tutu " +
+      "ua uai uau uba ubere ubiquidade ubiquo ufa ufanar ufania ufano ufo ui uisque uivar uivo ulcera ulcerar ulceroso ulna ulterior ultimo ultrajar ultraje ultrajante ultramar ultramarino ultrapassar ultrassom ulular um umbanda umbigada umbigo umbral umbria umbrio umedecer umedecido umero umidade umidificar umido unanime unanimidade uncao ungido ungir unguento unha unhada unhar uni uniao unicameral unico unicornio unidade unificacao unificar uniforme uniformizar unigenito unilateral uninominal unir unissex unissono unitario universal universidade universo univoco uno untar unto untuoso upa uranio urano urbanidade urbanismo urbanizacao urbanizar urbano urbe urdidura urdir ureia uremia ureter uretra urgencia urgente urgir urico urina urinar urinol urna urologia urra urrar urro ursa urso urtiga urticaria urubu urucu urucum uruguaio urze " +
+      "usado usanca usar usavel usina uso usual usuario usucapiao usucapir usufruir usufruto usura usurario usurpacao usurpador usurpar utensilio uterino utero util utilidade utilitario utilizar utopia utopico uva " +
+      "va vaca vacacao vacancia vacante vacaria vacila vacilacao vacilante vacilar vacina vacinacao vacinar vacuidade vacuo vade vadear vadia vadiagem vadiar vadio vaga vagabundo vagalhao vagalume vagao vagar vagaroso vagem vagina vagir vago vaguear vaia vaiar vaidade vaidoso vaivem vala valado vale valencia valente valentia valer valeta valha valia validacao validar validez valido valise valo valor valoracao valorar valorizacao valorizar valoroso valsa valsar valva valvula vampiro vanguarda vangloriar vangloria vanila vao vapor vaporizar vaporoso vaqueiro vaquejada vaqueta vara varada varal varanda varao varapau varar varejao varejar varejista varejo vareta varga varia variacao variado variavel variante variar varicela varicose variedade varinha vario variola variz varonil varredor varredura varrer varrido vaso vasca vascular vasilha vasilhame vaselina vassala vassalagem vassalo vassoura vasta vastidao vasto vate vaticano vaticinar vaticinio vau vaza vazamento vazante vazao vazar vazio " +
+      "veado veemencia veemente vega vegetacao vegetal vegetar vegetariano vegetativo veia veiculacao veicular veiculo veiga vela velame velar veleidade veleiro velejar velha velhaco velharia velhice velho velhinho velhote velo velocidade velocimetro velocipede velodromo velorio veloz veludo veludoso venal venalidade vencedor vencer vencido vencimento venda vendaval vendedor vender vendeta veneno venenoso veneracao venerando venerar veneravel venereo veneta veneziana veneziano venia venoso venta vantagem vantajoso ventania ventar ventilacao ventilador ventilar vento ventoinha ventosa ventre ventriculo ventriloquo ventura venturoso venus ver vera veracidade veranear veraneio verao veras veraz verba verbal verbena verbete verbo verborragia verboso verdade verdadeiro verde verdejar verdete verdor verdugo verdura vereacao vereador vereanca vereda verga vergalhao vergar vergonha vergonhoso veridico verificacao verificar verme vermelhao vermelhidao vermelho vermifugo verminose vermute vernaculo vernal verniz vero verossimil verruga versado versao versar versatil verso verter vertebra vertebral vertedouro vertente vertical vertigem vertiginoso vesgo vesicula vespa vespeiro vespera vesperal vespertino veste vestiario vestibular vestibulo vestigio vestimenta vestir vestuario vetar veterano veterinaria veterinario veto vetor vetusto veu vexacao vexame vexar vexatorio vez " +
+      "via viabilidade viabilizar viacao viaduto viagem viajante viajar vial vianda viatura viavel vibora vibracao vibrador vibrar vibratil vibratorio vicariato vicario vice vicejar vicinal vicio viciado viciar vicioso vicissitude vico vida vide videira video vidente vidraca vidrado vidrar vidreiro vidrilho vidro vieira viela viena vies viga vigamento vigarice vigario vigarista vigencia vigente viger vigesimo vigia vigianca vigiar vigilia vigor vigorar vigoroso vil vila vilania vilao vilarejo vileza vilipendiar vilipendio vime vinagre vinagreira vinagrete vincar vinco vinculacao vincular vinculo vinda vindicacao vindicar vindima vindimar vindo vindouro vinganca vingar vingativo vinha vinhataria vinhedo vinheta vinho vinicola vinil vinte vintem viola violacao violador violao violar violencia violento violeta violino violoncelo vip vir vira viracao virada virado viragem virago virar viravolta virgem virginal virgindade virgula viril virilha virilidade virola virose virtual virtualidade virtude virtuose virtuoso virulencia virulento virus visao visar viscera visceral visconde viscosidade viscoso viseira visgo visguento visibilidade visionario visita visitacao visitante visitar visivel vislumbrar vislumbre viso visor vista visto vistoria vistoriar vistoso visual visualizacao visualizar vital vitalicio vitalidade vitamina vitela vitelo vitima vitimar vitimizar vitoria vitoriar vitorioso vitral vitreo vitrificar vitrina vitrine vitriolo vituperar vituperio viuva viuvez viuvo viva vivacidade vivaz viveiro vivencia vivenciar viver vivida vivido vivificar viviparo vivo vizinhanca vizinho " +
+      "vo voar vocabulario vocabulo vocacao vocal vocalico vocalizar vocativo voce vociferar vodka vogal vogar volancia volante volatil volatilizar volei voleibol voleio volicao volitivo voltagem voltar voltear volteio volto volubel volume volumoso voluntariado voluntario voluntarioso volupia voluptuoso volver vomitar vomito vontade voo voracidade voragem voraz vos vosso vota votacao votante votar votivo voto vovo voz vozeirao vozerio vulcanico vulcanizar vulcao vulgar vulgaridade vulgarizar vulgata vulgo vulnerar vulneravel vulto vultoso vultuoso vulva " +
+      "watt web webcam western whisky wifi workshop " +
+      "xadrez xale xama xamanismo xampu xango xara xarque xaxim xeque xereta xeretar xerez xerife xerocar xerox xexeu xi xia xiita xilindro xilofone xilogravura xingar xingamento xisto xixi xodo xoxo xu xucro " +
+      "yakisoba yoga yogurt " +
+      "zaga zagal zagueiro zangado zangao zangar zanzar zarolho zarpar zarzuela zebra zebrado zebu zelador zelar zelo zeloso zen zenite zepelim zerar zero ziguezague ziguezaguear zilhao zimbo zimbro zinabre zincar zinco zingaro ziper zircao zirconio zizania zoada zoar zodiacal zodiaco zomba zombador zombar zombaria zombeteiro zona zonzo zoo zoologico zoologia zoom zootecnia zorra zorro zote zuada zubir zumbi zumbido zumbir zunido zunir zurrapa zurrar zurro"
+    ).split(" ");
+
+    function showLocalToast(msg, borderColor) {
+      const el = document.getElementById("localToast");
+      if (!el) return;
+      if (toastTimer) clearTimeout(toastTimer);
+      el.textContent = msg;
+      el.style.borderColor = borderColor || "#FFD700";
+      el.style.display = "block";
+      toastTimer = setTimeout(() => { el.style.display = "none"; }, 2800);
+    }
+
+    function normalizeText(str) {
+      return (str || "")
+        .toString()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+    }
+
+    function countLetters(str) {
+      const map = {};
+      for (const ch of str) map[ch] = (map[ch] || 0) + 1;
+      return map;
+    }
+
+    async function loadDictionary() {
+      const statusEl = document.getElementById("dictStatus");
+      wordList = BUILTIN_WORDS.map(w => ({ raw: w, norm: normalizeText(w) }));
+      statusEl.textContent = `📚 Base PT-BR interna ativa (${wordList.length.toLocaleString("pt-BR")} palavras)`;
+
+      // Carrega automaticamente o dicionário completo se você subir 'palavras-ptbr.txt' na mesma pasta
+      try {
+        const res = await fetch("./palavras-ptbr.txt", { cache: "force-cache" });
+        if (res.ok) {
+          const text = await res.text();
+          const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.length >= 2 && !l.includes(" "));
+          if (lines.length > wordList.length) {
+            const seen = new Set();
+            const full = [];
+            for (const w of lines) {
+              const low = w.toLowerCase();
+              if (!seen.has(low)) {
+                seen.add(low);
+                full.push({ raw: low, norm: normalizeText(low) });
+              }
+            }
+            wordList = full;
+            statusEl.textContent = `🟢 Base completa PT-BR ativa (${wordList.length.toLocaleString("pt-BR")} palavras)`;
+            statusEl.style.color = "#4CAF50";
+          }
+        }
+      } catch (e) {}
+    }
+
+    function switchTab(tab) {
+      document.getElementById("tabSearch").style.display = (tab === "search") ? "block" : "none";
+      document.getElementById("tabAI").style.display = (tab === "ai") ? "block" : "none";
+      document.getElementById("tabBtnSearch").classList.toggle("active", tab === "search");
+      document.getElementById("tabBtnAI").classList.toggle("active", tab === "ai");
+    }
+
+    function clearSearch() {
+      ["inLetters", "inStarts", "inEnds", "inSeq", "inExclude", "inMinLen", "inMaxLen"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      document.getElementById("searchResults").innerHTML =
+        `<span style="color:#888;">Campos limpos. Digite as letras ou filtros e clique em <strong>Buscar Palavras</strong>.</span>`;
+    }
+
+    function addWordToDraft(word) {
+      const draft = document.getElementById("draftText");
+      const upper = word.toUpperCase();
+      draft.value = draft.value.trim() ? `${draft.value.trim()}\n${upper} = ` : `${upper} = `;
+      draft.focus();
+      showLocalToast(`"${upper}" enviado para o rascunho!`);
+    }
+
+    function runSearch() {
+      const ignoreAccents = document.getElementById("chkIgnoreAccents").checked;
+      const prep = (v) => ignoreAccents ? normalizeText(v) : (v || "").toLowerCase().trim();
+
+      const rawLetters = prep(document.getElementById("inLetters").value).replace(/[^a-zà-ÿ]/g, "");
+      const starts = prep(document.getElementById("inStarts").value).replace(/\s+/g, "");
+      const ends = prep(document.getElementById("inEnds").value).replace(/\s+/g, "");
+      const seq = prep(document.getElementById("inSeq").value).replace(/\s+/g, "");
+      const exclude = prep(document.getElementById("inExclude").value).replace(/[^a-zà-ÿ]/g, "");
+      const minLen = parseInt(document.getElementById("inMinLen").value, 10) || 0;
+      const maxLen = parseInt(document.getElementById("inMaxLen").value, 10) || 99;
+
+      const resBox = document.getElementById("searchResults");
+      if (!rawLetters && !starts && !ends && !seq && !exclude && !minLen && maxLen === 99) {
+        resBox.innerHTML = `<span style="color:#FFD700;">Preencha ao menos um campo acima para pesquisar.</span>`;
+        return;
+      }
+
+      const reqCounts = rawLetters ? countLetters(rawLetters) : null;
+      const reqKeys = reqCounts ? Object.keys(reqCounts) : [];
+      const excludeSet = new Set(exclude.split(""));
+
+      const exact = [];
+      const compat = [];
+
+      for (let i = 0; i < wordList.length; i++) {
+        const item = wordList[i];
+        const w = ignoreAccents ? item.norm : item.raw;
+
+        if (w.length < minLen || w.length > maxLen) continue;
+        if (starts && !w.startsWith(starts)) continue;
+        if (ends && !w.endsWith(ends)) continue;
+        if (seq && !w.includes(seq)) continue;
+
+        if (excludeSet.size > 0) {
+          let blocked = false;
+          for (const ch of w) {
+            if (excludeSet.has(ch)) { blocked = true; break; }
+          }
+          if (blocked) continue;
+        }
+
+        if (reqCounts) {
+          const wc = countLetters(w);
+          let ok = true;
+          for (let k = 0; k < reqKeys.length; k++) {
+            if ((wc[reqKeys[k]] || 0) < reqCounts[reqKeys[k]]) { ok = false; break; }
+          }
+          if (!ok) continue;
+
+          if (w.length === rawLetters.length) exact.push(item.raw);
+          else compat.push(item.raw);
+        } else {
+          compat.push(item.raw);
+        }
+      }
+
+      compat.sort((a, b) => a.length - b.length || a.localeCompare(b));
+
+      const total = exact.length + compat.length;
+      if (total === 0) {
+        resBox.innerHTML = `<span style="color:#ff7675;">Nenhuma palavra encontrada. Dica: use a aba <strong>Gerar com Professor Chico</strong> para criar uma frase mnemônica com essas iniciais!</span>`;
+        return;
+      }
+
+      resBox.innerHTML = "";
+      const info = document.createElement("div");
+      info.style.cssText = "font-size:0.8em; color:#aaa; margin-bottom:6px;";
+      info.textContent = `Encontradas ${total} palavra(s) — clique para enviar ao rascunho:`;
+      resBox.appendChild(info);
+
+      const renderGroup = (title, list, isExact, limit) => {
+        if (list.length === 0) return;
+        const h = document.createElement("div");
+        h.className = "group-title";
+        h.textContent = title;
+        resBox.appendChild(h);
+
+        list.slice(0, limit).forEach(w => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = isExact ? "word-chip exact" : "word-chip";
+          btn.textContent = w.toUpperCase();
+          btn.onclick = () => addWordToDraft(w);
+          resBox.appendChild(btn);
+        });
+
+        if (list.length > limit) {
+          const more = document.createElement("div");
+          more.style.cssText = "font-size:0.78em; color:#888; margin-top:4px;";
+          more.textContent = `...e mais ${list.length - limit} palavras. Use os filtros para refinar.`;
+          resBox.appendChild(more);
+        }
+      };
+
+      renderGroup("🎯 Anagramas Exatos (mesmas letras):", exact, true, 40);
+      renderGroup("📝 Palavras Compatíveis (mais curtas primeiro):", compat, false, 100);
+    }
+
+    // --- PONTE SEGURA COM O FLASHCARDS.HTML PAI ---
+    function requestCurrentCard() {
+      if (!IS_EMBEDDED) {
+        showLocalToast("Abra pelos Flashcards para puxar o card automaticamente.", "#f39c12");
+        return;
+      }
+      window.parent.postMessage({ type: "CHICO_MNEM_GET_CARD" }, "*");
+    }
+
+    function requestAIMnemonic() {
+      const content = document.getElementById("aiInput").value.trim();
+      const style = document.getElementById("aiStyle").value;
+      if (!content) {
+        showLocalToast("Digite os termos ou clique em 'Puxar do Card Atual'.", "#f39c12");
+        return;
+      }
+      if (!IS_EMBEDDED) {
+        showLocalToast("O Professor Chico funciona quando aberto dentro dos Flashcards.", "#f39c12");
+        return;
+      }
+      document.getElementById("aiGenerateBtn").disabled = true;
+      document.getElementById("sendAiToDraftBtn").style.display = "none";
+      document.getElementById("aiResults").innerHTML =
+        `<span style="color:#FFD700;"><i class="fas fa-spinner fa-spin"></i> Professor Chico montando mnemônicos...</span>`;
+
+      window.parent.postMessage({ type: "CHICO_MNEM_ASK_AI", content, style }, "*");
+    }
+
+    function copyAiToDraft() {
+      if (!lastAiText) return;
+      const draft = document.getElementById("draftText");
+      draft.value = lastAiText;
+      draft.focus();
+      showLocalToast("Sugestão enviada para o rascunho!");
+    }
+
+    function requestSaveToNotes() {
+      const text = document.getElementById("draftText").value.trim();
+      if (!text) {
+        showLocalToast("Escreva ou escolha um mnemônico antes de salvar.", "#f39c12");
+        return;
+      }
+      if (!IS_EMBEDDED) {
+        copyDraftClipboard();
+        return;
+      }
+      document.getElementById("saveNotesBtn").disabled = true;
+      window.parent.postMessage({ type: "CHICO_MNEM_SAVE_NOTE", text }, "*");
+    }
+
+    function copyDraftClipboard() {
+      const text = document.getElementById("draftText").value.trim();
+      if (!text) {
+        showLocalToast("Nada para copiar ainda.", "#f39c12");
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showLocalToast("Mnemônico copiado!", "#2ecc71"))
+          .catch(() => showLocalToast("Selecione o texto e pressione Ctrl+C.", "#f39c12"));
+      }
+    }
+
+    window.addEventListener("message", (event) => {
+      const data = event.data;
+      if (!data || typeof data !== "object") return;
+
+      if (data.type === "CHICO_MNEM_CARD_DATA") {
+        if (data.ok) {
+          document.getElementById("aiInput").value = `Pergunta: ${data.front}\nResposta: ${data.back}`;
+          showLocalToast("Conteúdo do card atual importado!", "#2ecc71");
+        } else {
+          showLocalToast("Nenhum card aberto no momento.", "#f39c12");
+        }
+      }
+
+      if (data.type === "CHICO_MNEM_AI_RESULT") {
+        document.getElementById("aiGenerateBtn").disabled = false;
+        const out = document.getElementById("aiResults");
+        if (data.ok && data.text) {
+          lastAiText = data.text;
+          out.textContent = lastAiText;
+          document.getElementById("sendAiToDraftBtn").style.display = "block";
+        } else {
+          out.textContent = data.error || "Não foi possível consultar o Professor Chico agora.";
+        }
+      }
+
+      if (data.type === "CHICO_MNEM_SAVE_RESULT") {
+        document.getElementById("saveNotesBtn").disabled = false;
+        if (data.ok) {
+          showLocalToast("💡 Mnemônico salvo em Minhas Anotações!", "#2ecc71");
+        } else {
+          showLocalToast(data.error || "Erro ao salvar nas anotações.", "#ff4d4d");
+        }
+      }
+    });
+
+    // Se aberto fora dos Flashcards (ex: página avulsa), ajusta os rótulos
+    if (!IS_EMBEDDED) {
+      document.getElementById("pullCardBtn").style.display = "none";
+      document.getElementById("saveNotesBtn").innerHTML = `<i class="fas fa-copy"></i> COPIAR MNEMÔNICO`;
+    }
+
+    loadDictionary();
+  </script>
+</body>
+</html>

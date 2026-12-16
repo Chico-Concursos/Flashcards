@@ -3524,6 +3524,11 @@
             class="menu-item-label">Ler em Voz Alta</span>
         </div>
 
+        <div id="menuShuffleOptionsRow" class="menu-item-row" style="grid-column: 1 / -1; display: none;" onclick="toggleShuffleOptions(); toggleHamburgerMenu()">
+          <i id="menuShuffleOptionsIcon" class="fas fa-arrows-alt-v" style="width:25px;"></i>
+          <span id="menuShuffleOptionsLabel" class="menu-item-label">Misturar Alternativas: OFF</span>
+        </div>
+
         <div style="grid-column: 1 / -1; text-align: center; margin-top: 5px; margin-bottom: -15px;">
           <button onclick="toggleHamburgerMenu()"
             style="background: transparent; border: none; color: #888; cursor: pointer; text-decoration: underline; font-size: 1em;">Fechar</button>
@@ -3688,6 +3693,9 @@
     <button id="shuffleButton" data-tooltip="Embaralhar cartas" aria-label="Embaralhar cartas"
       onmouseover="showTooltipOnHover(this)" onmouseleave="hideTooltipOnLeave(this)"
       onclick="toggleShuffleMode()"><i class="fas fa-random" aria-hidden="true"></i></button>
+    <button id="shuffleOptionsBtn" data-tooltip="Misturar Alternativas: OFF" aria-label="Misturar Alternativas"
+      onmouseover="showTooltipOnHover(this)" onmouseleave="hideTooltipOnLeave(this)"
+      onclick="toggleShuffleOptions()" style="display:none;"><i class="fas fa-arrows-alt-v" aria-hidden="true"></i></button>
     <button data-tooltip="Virar Card / Anterior (Alt)" aria-label="Virar Card ou Anterior"
       onmouseover="showTooltipOnHover(this)" onmouseleave="hideTooltipOnLeave(this)"
       onclick="reviewAndRetreat()"><i class="fas fa-undo-alt" aria-hidden="true"></i></button>
@@ -4531,8 +4539,9 @@
           iframe.contentWindow.postMessage({ type: "CHICO_MNEM_CARD_DATA", ok: false }, "*");
           return;
         }
-        const cleanFront = (card.front || "").replace(/<[^>]*>/g, " ").replace(/\*/g, "").trim();
-        const cleanBack = (card.back || "").replace(/<[^>]*>/g, " ").replace(/\*/g, "").trim();
+        const displayCardMnem = (typeof getMCQDisplayData === "function") ? getMCQDisplayData(card) : card;
+        const cleanFront = (displayCardMnem.front || "").replace(/<[^>]*>/g, " ").replace(/\*/g, "").trim();
+        const cleanBack = (displayCardMnem.back || "").replace(/<[^>]*>/g, " ").replace(/\*/g, "").trim();
         iframe.contentWindow.postMessage({
           type: "CHICO_MNEM_CARD_DATA",
           ok: true,
@@ -5056,7 +5065,8 @@
     }
 
     async function answerWithAssistantAI(userQuestion, isModalOpen) {
-      const card = (cards && cards[currentCard]) ? cards[currentCard] : { front: '', back: '' };
+      const rawCard = (cards && cards[currentCard]) ? cards[currentCard] : { front: '', back: '' };
+      const card = (typeof getMCQDisplayData === 'function' && rawCard.front) ? getMCQDisplayData(rawCard) : rawCard;
       let loadingBubble = null;
       if (isModalOpen) {
         loadingBubble = appendAssistantMessage('assistant', '⏳ Consultando o card atual...');
@@ -5123,7 +5133,9 @@
     const SUPABASE_URL = "https://undfphhyptxskeuffoqt.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_HJY9SONBEzOh4i4wSm-MgQ_2k7dh0hG";
     const supabaseClient = (typeof window.supabase !== 'undefined' && window.supabase.createClient)
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+          accessToken: async () => localStorage.getItem('supabaseJwt') || null
+        })
       : null;
     let SRS_BACKEND_URL = "https://script.google.com/macros/s/AKfycby2Scbe8l1x0gSC3tGemmDTu24MdBXtaryTeeOtmtOaFTB0dwGUPVxIruLqY5nTPxkYfA/exec";
     let AI_BACKEND_URL = `${SUPABASE_URL}/functions/v1/professor-chico`;
@@ -5846,8 +5858,9 @@
      norm.includes('ler resposta') || norm.includes('ler verso') || norm.includes('qual e a resposta') ||
      norm.includes('qual a resposta') || norm.includes('me diz a resposta')
    ) {
-     const card = cards[currentCard];
-     if (!card) return { reply: "Nenhum card carregado." };
+     const rawCard = cards[currentCard];
+     if (!rawCard) return { reply: "Nenhum card carregado." };
+     const card = (typeof getMCQDisplayData === 'function') ? getMCQDisplayData(rawCard) : rawCard;
      const wantsBack = norm.includes('resposta') || norm.includes('verso');
      return {
        reply: wantsBack ? card.back : (showingFront ? card.front : card.back),
@@ -6396,7 +6409,9 @@
       document.getElementById('loginModal').style.display = 'flex';
       const mobileBtn = document.getElementById('mobileAnswerBtn');
       if (mobileBtn) mobileBtn.style.display = 'none';
+      if (typeof resetMCQShuffleMap === 'function') resetMCQShuffleMap();
       initialCards = [];
+      if (typeof updateShuffleOptionsVisibility === 'function') updateShuffleOptionsVisibility();
       cards = [];
       currentCard = 0;
       showingFront = true;
@@ -6597,6 +6612,7 @@
       localStorage.removeItem('isAuthenticated');
       localStorage.removeItem('userEmail');
       localStorage.removeItem('sessionToken');
+      localStorage.removeItem('supabaseJwt');
       localStorage.removeItem('loginTime');
 
       isAuthenticated = false;
@@ -6641,6 +6657,7 @@
       savedMainProgressIndex = -1;
 
       // B. RESETA VARIÁVEIS GLOBAIS
+      if (typeof resetMCQShuffleMap === 'function') resetMCQShuffleMap();
       currentCard = 0;
       showingFront = true;
       isFinished = false;
@@ -6743,6 +6760,7 @@
       localStorage.removeItem('isAuthenticated');
       localStorage.removeItem('userEmail');
       localStorage.removeItem('sessionToken'); // Remove o crachá local
+      localStorage.removeItem('supabaseJwt');
       localStorage.removeItem('loginTime');
 
       // Reset de variáveis globais
@@ -6825,6 +6843,9 @@
           localStorage.setItem('isAuthenticated', 'true');
           localStorage.setItem('userEmail', userEmail);
           localStorage.setItem('sessionToken', result.sessionToken); // <--- NOVA LINHA DE SEGURANÇA
+          if (result.supabaseJwt) {
+            localStorage.setItem('supabaseJwt', result.supabaseJwt);
+          }
           localStorage.setItem('userAllowedCourses', JSON.stringify(userAllowedCourses)); // Salva no localStorage para persistência
           saveLoginTime();
           startSessionTimer();
@@ -6886,6 +6907,7 @@
                 isForceRefreshLogin = true; // Força o backend a ignorar o cache da Via Expressa
                 localStorage.removeItem('isAuthenticated');
                 localStorage.removeItem('sessionToken');
+                localStorage.removeItem('supabaseJwt');
                 localStorage.removeItem('userAllowedCourses');
                 isAuthenticated = false;
                 if (savedEmail) {
@@ -6919,6 +6941,7 @@
       } else {
         localStorage.removeItem('isAuthenticated');
         localStorage.removeItem('sessionToken');
+        localStorage.removeItem('supabaseJwt');
         document.getElementById('loginModal').style.display = 'flex';
       }
     }
@@ -6970,6 +6993,7 @@
                 // 2. Limpa dados sensíveis imediatamente (Segurança)
                 localStorage.removeItem('isAuthenticated');
                 localStorage.removeItem('sessionToken');
+                localStorage.removeItem('supabaseJwt');
 
                 // 3. Exibe o MODAL BONITO em vez do alert nativo
                 const modal = document.getElementById('concurrentSessionModal');
@@ -6988,6 +7012,9 @@
           } else {
             // SUCESSO! A rede do Google sincronizou. Zeramos os "strikes".
             failedHeartbeatCount = 0;
+            if (result.supabaseJwt) {
+              localStorage.setItem('supabaseJwt', result.supabaseJwt);
+            }
           }
 
         } catch (e) {
@@ -7024,6 +7051,9 @@
             .then(result => {
               if (result.success) {
                 failedHeartbeatCount = 0;
+                if (result.supabaseJwt) {
+                  localStorage.setItem('supabaseJwt', result.supabaseJwt);
+                }
               }
             })
             .catch(() => { });
@@ -7399,6 +7429,7 @@
       // -----------------------------------------------------------------------
 
       initialCards = cardsData;
+      if (typeof updateShuffleOptionsVisibility === 'function') updateShuffleOptionsVisibility();
       // Se estamos iniciando agora (cards vazio) ou carregando do cache, atualiza tudo
       // Se for atualização de rede em segundo plano, atualiza initialCards mas mantém o estudo atual se o usuário já começou
       if (cards.length === 0 || isFromCache) {
@@ -7437,6 +7468,316 @@
   <!-- MÓDULO 4: CARDS — EXIBIÇÃO, NAVEGAÇÃO E MCQ                   -->
   <!-- ═══════════════════════════════════════════════════════════════ -->
   <script>
+    // ============================================================
+    // 🔀 MOTOR DE EMBARALHAMENTO SEGURO DE ALTERNATIVAS (MCQ)
+    // ============================================================
+    let isShuffleOptionsActive = localStorage.getItem('chicoShuffleOptions') === 'true';
+    let mcqShuffleMap = {};
+
+    function resetMCQShuffleMap() {
+      mcqShuffleMap = {};
+    }
+
+    function deckHasMCQCards(cardsList) {
+      if (!Array.isArray(cardsList) || cardsList.length === 0) return false;
+      const optLineRegex = /^\s*([a-eA-E])[\)\.]\s+.+$/gm;
+      return cardsList.some(card => {
+        if (!card || !card.front) return false;
+        const normalizedFront = String(card.front).replace(/<br\s*\/?>/gi, '\n');
+        const letters = [];
+        let match;
+        optLineRegex.lastIndex = 0;
+        while ((match = optLineRegex.exec(normalizedFront)) !== null) {
+          letters.push(match[1].toUpperCase());
+        }
+        return letters.length >= 2 && letters[0] === 'A' && letters[1] === 'B';
+      });
+    }
+
+    function updateShuffleOptionsVisibility() {
+      const hasMCQ = (typeof initialCards !== 'undefined') && deckHasMCQCards(initialCards);
+      const btn = document.getElementById('shuffleOptionsBtn');
+      const menuRow = document.getElementById('menuShuffleOptionsRow');
+
+      if (btn) btn.style.display = hasMCQ ? '' : 'none';
+      if (menuRow) menuRow.style.display = hasMCQ ? '' : 'none';
+    }
+
+    function updateShuffleOptionsUI() {
+      const btn = document.getElementById('shuffleOptionsBtn');
+      const menuIcon = document.getElementById('menuShuffleOptionsIcon');
+      const menuLabel = document.getElementById('menuShuffleOptionsLabel');
+
+      if (isShuffleOptionsActive) {
+        if (btn) {
+          btn.style.color = '#00FFFF';
+          btn.style.textShadow = '0 0 8px #00FFFF, 0 0 10px #00FFFF, 0 0 15px rgba(0, 255, 255, 0.8)';
+          btn.setAttribute('data-tooltip', 'Misturar Alternativas: ON');
+        }
+        if (menuIcon) menuIcon.style.color = '#00FF00';
+        if (menuLabel) menuLabel.textContent = 'Misturar Alternativas: ON';
+      } else {
+        if (btn) {
+          btn.style.color = '';
+          btn.style.textShadow = 'none';
+          btn.setAttribute('data-tooltip', 'Misturar Alternativas: OFF');
+        }
+        if (menuIcon) menuIcon.style.color = '#FFD700';
+        if (menuLabel) menuLabel.textContent = 'Misturar Alternativas: OFF';
+      }
+    }
+
+    function toggleShuffleOptions() {
+      if (!requireAuth()) return;
+
+      isShuffleOptionsActive = !isShuffleOptionsActive;
+      localStorage.setItem('chicoShuffleOptions', isShuffleOptionsActive ? 'true' : 'false');
+      resetMCQShuffleMap();
+
+      // Limpa eventual marcação anterior no card atual para manter a coerência visual
+      if (typeof isMCQAnswered !== 'undefined') isMCQAnswered = false;
+      window.lastMCQClickedOption = null;
+
+      updateShuffleOptionsUI();
+      updateCard(true);
+
+      if (isShuffleOptionsActive) {
+        showFeedback("Misturar Alternativas: ATIVADO", "#00FFFF");
+      } else {
+        showFeedback("Misturar Alternativas: DESATIVADO", "white");
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateShuffleOptionsUI();
+      updateShuffleOptionsVisibility();
+    });
+
+    // Trava automática de segurança para questões que dependem da ordem ("Todas as anteriores", "A e B", etc.)
+    function hasMCQOrderDependency(text) {
+      if (!text) return false;
+      const patterns = [
+        /\b(?:todas|nenhuma)\s+(?:as|das)\s+(?:alternativas|op[cç][oõ]es|anteriores|afirmativas|assertivas|respostas|acima)\b/i,
+        /\b(?:todas|nenhuma)\s+(?:est[aã]o\s+(?:corretas?|incorretas?|certas?|erradas?)|acima)\b/i,
+        /\b(?:alternativas?|op[cç][oõ]es|afirmativas?|assertivas?)\s+anteriores?\b/i,
+        /\b(?:acima\s+(?:citad|mencionad|elencad|listad|descrit))/i,
+        /\bn\.?\s*d\.?\s*a\.?\b/i,
+        /\b(?:alternativas?|op[cç][oõ]es|letras?)\s+["']?[a-e]["']?\s*(?:e|,|ou)\s*["']?[a-e]["']?\b/i,
+        /\b(?:somente|apenas)\s+(?:as?\s+)?(?:alternativas?|op[cç][oõ]es|letras?)\s+["']?[a-e]["']?/i,
+        /\b(?:alternativa|op[cç][aã]o|letra)\s+["']?[a-e]["']?\b/i
+      ];
+      return patterns.some(rx => rx.test(text));
+    }
+
+    function getMCQDisplayData(card) {
+      if (!card) return { front: '', back: '', isShuffled: false, signature: '' };
+      if (!isShuffleOptionsActive) {
+        return { front: card.front, back: card.back, isShuffled: false, signature: '' };
+      }
+
+      const rawFront = (card.front || '').replace(/<br\s*\/?>/gi, '\n');
+      const rawBack = (card.back || '').replace(/<br\s*\/?>/gi, '\n');
+
+      // 1. Extrai enunciado e alternativas da Frente
+      const frontLines = rawFront.split(/\r?\n/);
+      const enunciadoLines = [];
+      const frontOptions = [];
+      const optStartRegex = /^\s*([a-eA-E])([\)\.])\s+(.+)$/;
+      let startedOptions = false;
+      let frontUsesUppercase = true;
+
+      for (let i = 0; i < frontLines.length; i++) {
+        const line = frontLines[i];
+        const m = line.match(optStartRegex);
+        if (m) {
+          startedOptions = true;
+          if (frontOptions.length === 0) {
+            frontUsesUppercase = (m[1] === m[1].toUpperCase());
+          }
+          frontOptions.push({
+            origLetter: m[1].toUpperCase(),
+            delim: m[2],
+            text: m[3]
+          });
+        } else if (!startedOptions) {
+          enunciadoLines.push(line);
+        } else if (frontOptions.length > 0 && line.trim() !== '') {
+          frontOptions[frontOptions.length - 1].text += '\n' + line;
+        }
+      }
+
+      // Validação 1: exige entre 2 e 5 alternativas sequenciais começando em A, sem repetição
+      if (frontOptions.length < 2 || frontOptions.length > 5) {
+        return { front: card.front, back: card.back, isShuffled: false, signature: '' };
+      }
+      const expectedLetters = ['A', 'B', 'C', 'D', 'E'].slice(0, frontOptions.length);
+      const origLetters = frontOptions.map(o => o.origLetter);
+      if (origLetters.join('') !== expectedLetters.join('')) {
+        return { front: card.front, back: card.back, isShuffled: false, signature: '' };
+      }
+
+      // Validação 2 (Trava de Segurança na Frente)
+      for (const opt of frontOptions) {
+        if (hasMCQOrderDependency(opt.text)) {
+          return { front: card.front, back: card.back, isShuffled: false, signature: '' };
+        }
+      }
+
+      // Validação 3: identifica e confere o gabarito original no Verso
+      const regexExtrairGab = /(?:^|GABARITO[\s:]*|RESP(?:OSTA)?[\s:]*|LETRA[\s:]*)([A-E])(?:[\)\-\.\s]|$)/i;
+      const matchGab = rawBack.trim().toUpperCase().match(regexExtrairGab);
+      const origGabarito = matchGab ? matchGab[1].toUpperCase() : rawBack.trim().charAt(0).toUpperCase();
+      if (!expectedLetters.includes(origGabarito)) {
+        return { front: card.front, back: card.back, isShuffled: false, signature: '' };
+      }
+
+      // 2. Analisa os blocos de comentários do Verso
+      const backLines = rawBack.split(/\r?\n/);
+      const headerLines = [];
+      const backBlocks = [];
+      const backOptRegex = frontUsesUppercase ? /^\s*([A-E])([\)\.])(.*)$/ : /^\s*([a-eA-E])([\)\.])(.*)$/;
+      let startedBackBlocks = false;
+
+      for (let i = 0; i < backLines.length; i++) {
+        const line = backLines[i];
+        const m = line.match(backOptRegex);
+        if (m) {
+          startedBackBlocks = true;
+          backBlocks.push({
+            origLetter: m[1].toUpperCase(),
+            delim: m[2],
+            lines: [m[3]]
+          });
+        } else if (!startedBackBlocks) {
+          headerLines.push(line);
+        } else if (backBlocks.length > 0) {
+          backBlocks[backBlocks.length - 1].lines.push(line);
+        }
+      }
+
+      backBlocks.forEach(b => {
+        while (b.lines.length > 1 && b.lines[b.lines.length - 1].trim() === '') {
+          b.lines.pop();
+        }
+      });
+
+      // Validação 4: confere integridade e citações cruzadas nos comentários do Verso
+      if (backBlocks.length > 0) {
+        const seenBackLetters = new Set();
+        for (const b of backBlocks) {
+          if (!expectedLetters.includes(b.origLetter) || seenBackLetters.has(b.origLetter)) {
+            return { front: card.front, back: card.back, isShuffled: false, signature: '' };
+          }
+          seenBackLetters.add(b.origLetter);
+
+          const commentBody = b.lines.join('\n');
+          if (hasMCQOrderDependency(commentBody)) {
+            return { front: card.front, back: card.back, isShuffled: false, signature: '' };
+          }
+        }
+      } else {
+        const backWithoutHeader = rawBack.replace(/^\s*(?:GABARITO[\s:]*|RESP(?:OSTA)?[\s:]*|LETRA[\s:]*)?[A-E](?:[\)\-\.\s]|$)/i, '');
+        if (hasMCQOrderDependency(backWithoutHeader)) {
+          return { front: card.front, back: card.back, isShuffled: false, signature: '' };
+        }
+      }
+
+      // 3. Gera ou recupera o mapa de embaralhamento congelado para este card no bloco atual
+      const cardKey = (card._originalIndex !== undefined && card._originalIndex !== null)
+        ? String(card._originalIndex)
+        : (typeof generateCardId === 'function' ? generateCardId(card) : rawFront.slice(0, 60));
+
+      let mapping = mcqShuffleMap[cardKey];
+      if (!mapping || mapping.newOrder.length !== expectedLetters.length) {
+        let shuffled = [...expectedLetters];
+        let attempts = 0;
+        do {
+          shuffled = [...expectedLetters];
+          for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+          }
+          attempts++;
+        } while (shuffled.join('') === expectedLetters.join('') && attempts < 10);
+
+        const oldToNew = {};
+        shuffled.forEach((origL, idx) => {
+          oldToNew[origL] = expectedLetters[idx];
+        });
+
+        mapping = {
+          newOrder: shuffled,
+          oldToNew: oldToNew,
+          signature: shuffled.join('')
+        };
+        mcqShuffleMap[cardKey] = mapping;
+      }
+
+      // 4. Reconstrói a Frente com as novas letras na ordem embaralhada
+      const optionByOrig = {};
+      frontOptions.forEach(o => { optionByOrig[o.origLetter] = o; });
+
+      const newFrontOptionLines = mapping.newOrder.map((origL, idx) => {
+        const newLetter = frontUsesUppercase ? expectedLetters[idx] : expectedLetters[idx].toLowerCase();
+        const opt = optionByOrig[origL];
+        return `${newLetter}${opt.delim} ${opt.text}`;
+      });
+
+      const newFront = [...enunciadoLines, ...newFrontOptionLines].join('\n');
+
+      // 5. Reconstrói o Verso preservando o seu padrão (Correta no topo + Incorretas em ordem alfabética)
+      const newHeaderLines = headerLines.map((line, idx) => {
+        if (idx === 0 || /GABARITO|RESP|LETRA/i.test(line)) {
+          return line.replace(/^(\s*(?:GABARITO|RESP(?:OSTA)?|LETRA)[\s:\-]+)([A-E])(?=[\)\.\-:\s]|$)|^(\s*)([A-E])(?=\s*[\)\.\-:]|\s*$)/i, (m, p1, l1, p2, l2) => {
+            const prefix = (p1 !== undefined) ? p1 : p2;
+            const letter = (l1 !== undefined) ? l1 : l2;
+            const mapped = mapping.oldToNew[letter.toUpperCase()];
+            return mapped ? prefix + mapped : m;
+          });
+        }
+        return line;
+      });
+
+      let newBack = '';
+      if (backBlocks.length > 0) {
+        const remappedBlocks = backBlocks.map(b => ({
+          origLetter: b.origLetter,
+          newLetter: mapping.oldToNew[b.origLetter],
+          delim: b.delim,
+          lines: b.lines
+        }));
+
+        const firstWasGabarito = (backBlocks[0].origLetter === origGabarito);
+        let orderedBlocks;
+
+        if (firstWasGabarito) {
+          const correctBlock = remappedBlocks.find(b => b.origLetter === origGabarito);
+          const wrongBlocks = remappedBlocks
+            .filter(b => b.origLetter !== origGabarito)
+            .sort((a, b) => a.newLetter.localeCompare(b.newLetter));
+          orderedBlocks = correctBlock ? [correctBlock, ...wrongBlocks] : wrongBlocks;
+        } else {
+          orderedBlocks = remappedBlocks.sort((a, b) => a.newLetter.localeCompare(b.newLetter));
+        }
+
+        const formattedBlocks = orderedBlocks.map(b => {
+          const displayL = frontUsesUppercase ? b.newLetter : b.newLetter.toLowerCase();
+          return `${displayL}${b.delim}${b.lines.join('\n')}`;
+        });
+        const cleanHeader = newHeaderLines.join('\n').trim();
+        newBack = cleanHeader ? (cleanHeader + '\n\n' + formattedBlocks.join('\n\n')) : formattedBlocks.join('\n\n');
+      } else {
+        newBack = newHeaderLines.join('\n');
+      }
+
+      return {
+        front: newFront,
+        back: newBack,
+        isShuffled: true,
+        signature: mapping.signature
+      };
+    }
+
     let allowCardScrollTop = false;
 
     // Função que força o navegador e o Google Sites a subirem instantaneamente para o topo do Card
@@ -7465,15 +7806,16 @@
         scrollToCardTop();
       }
       const card = cards[currentCard];
+      const displayCard = getMCQDisplayData(card);
       const contentElement = document.getElementById("flashcard-content");
 
       // --- DETECÇÃO UNIVERSAL DE MCQ ---
       // Identifica se o card atual é múltipla escolha independentemente da face exibida
       const regexAlternativasGeral = /^([a-eA-E])[\)\.]\s+(.+)$/gm;
-      let textFrontTemp = card.front.replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/&lt;br\s*\/?&gt;/gi, "\n");
+      let textFrontTemp = displayCard.front.replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/&lt;br\s*\/?&gt;/gi, "\n");
       const isCurrentCardMCQ = regexAlternativasGeral.test(textFrontTemp);
       // --- LÓGICA DE CLOZE (OMISSÃO) ---
-      let textToShow = showingFront ? card.front : card.back;
+      let textToShow = showingFront ? displayCard.front : displayCard.back;
 
       // Segurança básica contra injeção de HTML (Sanitize)
       textToShow = textToShow.replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -7558,7 +7900,7 @@
 
         // --- DESTAQUE DAS RESPOSTAS TRADICIONAIS NO TEXTO DO VERSO ---
         if (isCurrentCardMCQ) {
-          const respostaVerso = card.back.trim().toUpperCase();
+          const respostaVerso = displayCard.back.trim().toUpperCase();
           const regexExtrair = /(?:^|GABARITO[\s:]*|RESP(?:OSTA)?[\s:]*|LETRA[\s:]*)([A-E])(?:[\)\-\.\s]|$)/i;
           const matchGabarito = respostaVerso.match(regexExtrair);
           const gabaritoLetra = matchGabarito ? matchGabarito[1].toUpperCase() : respostaVerso.charAt(0).toUpperCase();
@@ -7748,7 +8090,8 @@
       window.lastMCQClickedOption = letraClicada; // Rastreia o clique para uso no verso
 
       const card = cards[currentCard];
-      const respostaVerso = card.back.trim().toUpperCase();
+      const displayCard = getMCQDisplayData(card);
+      const respostaVerso = displayCard.back.trim().toUpperCase();
 
       // --- REGEX ROBUSTO: Aceita "A", "A)", "Gabarito: A", "Resp: A", "Resposta: B)", "LETRA C" ---
       const regexExtrair = /(?:^|GABARITO[\s:]*|RESP(?:OSTA)?[\s:]*|LETRA[\s:]*)([A-E])(?:[\)\-\.\s]|$)/i;
@@ -8126,6 +8469,7 @@
         cards = [...cards].sort(() => Math.random() - 0.5);
       }
 
+      resetMCQShuffleMap();
       currentCard = 0;
       showingFront = true;
       updateCard();
@@ -8164,6 +8508,7 @@
         cards = [...cards].sort(() => Math.random() - 0.5);
       }
 
+      resetMCQShuffleMap();
       currentCard = 0;
       showingFront = true;
       updateCard();
@@ -8199,6 +8544,7 @@
         shuffleButton.style.color = "white";
         shuffleButton.style.textShadow = "none";
       }
+      resetMCQShuffleMap();
       currentCard = 0;
       showingFront = true;
       updateCard();
@@ -8801,6 +9147,7 @@
       }
 
       // 5. Reinicia navegação
+      resetMCQShuffleMap();
       currentCard = 0;
       showingFront = true;
       updateCard();
@@ -10125,7 +10472,8 @@
       stopSpeech();
 
       // 1. Prepara o Texto
-      let rawText = showingFront ? cards[currentCard].front : cards[currentCard].back;
+      const displayCardTTS = getMCQDisplayData(cards[currentCard]);
+      let rawText = showingFront ? displayCardTTS.front : displayCardTTS.back;
 
       // Limpeza visual (remove HTML, chaves, asteriscos)
       let cleanText = rawText.replace(/{{|}}/g, "")
@@ -10933,6 +11281,7 @@
           document.getElementById("flashcard-content").textContent = "Nenhum card encontrado para os critérios selecionados.";
           cardCounter.textContent = "0/0";
         } else {
+          resetMCQShuffleMap();
           currentCard = 0;
           showingFront = true;
           isFinished = false;
@@ -11467,6 +11816,7 @@
         return;
       }
 
+      resetMCQShuffleMap();
       currentCard = 0;
       showingFront = true;
       updateCard();
@@ -12670,8 +13020,9 @@ window.deleteIntegratedNote = async function (e, id) {
       const cardData = cards[currentCard];
       if (!cardData) return "Erro: Card inválido.";
 
-      const front = cardData.front || "Pergunta vazia";
-      const back = cardData.back || "Resposta vazia";
+      const displayCardAI = getMCQDisplayData(cardData);
+      const front = displayCardAI.front || "Pergunta vazia";
+      const back = displayCardAI.back || "Resposta vazia";
 
       return `O aluno está estudando este Flashcard (Card #${currentCard}):
     ---
@@ -12839,9 +13190,11 @@ window.deleteIntegratedNote = async function (e, id) {
       if (modal) modal.style.display = 'flex';
 
       // Identifica o card pelo seu ID único de conteúdo (compatível com customId e hash)
-      const currentCardKey = (cards[currentCard] && typeof generateCardId === 'function')
+      const baseCardKey = (cards[currentCard] && typeof generateCardId === 'function')
         ? generateCardId(cards[currentCard])
         : String(currentCard);
+      const displayCardForAI = cards[currentCard] ? getMCQDisplayData(cards[currentCard]) : { isShuffled: false, signature: '' };
+      const currentCardKey = displayCardForAI.isShuffled ? `${baseCardKey}_${displayCardForAI.signature}` : baseCardKey;
 
       // --- LÓGICA DE CACHE EM RAM (MESMO ALUNO CLICANDO 2 VEZES) ---
       if (currentCardKey === lastExplainedCardIndex && chatHistoryContext.length > 0) {
@@ -12867,8 +13220,9 @@ window.deleteIntegratedNote = async function (e, id) {
         const promptInicial = generatePromptFromCard();
         chatHistoryContext.push({ role: "user", content: promptInicial });
 
-        // Passa isInitial = true e currentCardKey para acionar o cache compartilhado entre alunos
-        const respostaIA = await callGroqAPI(chatHistoryContext, true, currentCardKey);
+        // Se as alternativas estiverem embaralhadas, evita ler/gravar no cache compartilhado (protege outros alunos)
+        const useSharedCache = !displayCardForAI.isShuffled;
+        const respostaIA = await callGroqAPI(chatHistoryContext, useSharedCache, baseCardKey);
         chatHistoryContext.push({ role: "assistant", content: respostaIA });
 
         if (/^[❌⏱️🌐]/.test(respostaIA.trim())) {

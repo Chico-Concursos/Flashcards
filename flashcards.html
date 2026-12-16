@@ -4503,7 +4503,8 @@
   </div>
 
   <script>
-    const MNEMONIC_APP_URL = "https://chico-concursos.github.io/Flashcards/mnemonicos.html";
+    const MNEMONIC_APP_URL = new URL("mnemonicos.html", window.location.href).href;
+    const MNEMONIC_ORIGIN = new URL(MNEMONIC_APP_URL).origin;
 
     function openMnemonicModal() {
       if (!requireAuth()) return;
@@ -4520,10 +4521,11 @@
       if (modal) modal.style.display = "none";
     }
 
-    // Ponte segura entre flashcards.html e mnemonicos.html
+    // Ponte segura entre flashcards.html e mnemonicos.html (com trava de origem)
     window.addEventListener("message", async (event) => {
       const iframe = document.getElementById("mnemonicIframe");
       if (!iframe || event.source !== iframe.contentWindow) return;
+      if (event.origin !== MNEMONIC_ORIGIN) return;
 
       const msg = event.data;
       if (!msg || typeof msg !== "object") return;
@@ -4536,7 +4538,7 @@
       if (msg.type === "CHICO_MNEM_GET_CARD") {
         const card = (cards && cards[currentCard]) ? cards[currentCard] : null;
         if (!card) {
-          iframe.contentWindow.postMessage({ type: "CHICO_MNEM_CARD_DATA", ok: false }, "*");
+          iframe.contentWindow.postMessage({ type: "CHICO_MNEM_CARD_DATA", ok: false }, MNEMONIC_ORIGIN);
           return;
         }
         const displayCardMnem = (typeof getMCQDisplayData === "function") ? getMCQDisplayData(card) : card;
@@ -4547,7 +4549,7 @@
           ok: true,
           front: cleanFront,
           back: cleanBack
-        }, "*");
+        }, MNEMONIC_ORIGIN);
         return;
       }
 
@@ -4557,7 +4559,7 @@
             type: "CHICO_MNEM_AI_RESULT",
             ok: false,
             error: "Motor do Professor Chico indisponível."
-          }, "*");
+          }, MNEMONIC_ORIGIN);
           return;
         }
 
@@ -4586,14 +4588,14 @@
             type: "CHICO_MNEM_AI_RESULT",
             ok: Boolean(cleanReply),
             text: cleanReply
-          }, "*");
+          }, MNEMONIC_ORIGIN);
         } catch (err) {
           console.error("Erro na ponte IA de mnemônicos:", err);
           iframe.contentWindow.postMessage({
             type: "CHICO_MNEM_AI_RESULT",
             ok: false,
             error: "Instabilidade ao consultar o Professor Chico. Tente novamente."
-          }, "*");
+          }, MNEMONIC_ORIGIN);
         }
         return;
       }
@@ -4604,7 +4606,7 @@
             type: "CHICO_MNEM_SAVE_RESULT",
             ok: false,
             error: "Faça login para salvar nas anotações."
-          }, "*");
+          }, MNEMONIC_ORIGIN);
           return;
         }
 
@@ -4625,14 +4627,14 @@
 
           localStorage.removeItem(`chicoNotesCache_${SHEET_ID}`);
           showToast("💡 Mnemônico salvo em Minhas Anotações!", "success", 4000);
-          iframe.contentWindow.postMessage({ type: "CHICO_MNEM_SAVE_RESULT", ok: true }, "*");
+          iframe.contentWindow.postMessage({ type: "CHICO_MNEM_SAVE_RESULT", ok: true }, MNEMONIC_ORIGIN);
         } catch (err) {
           console.error("Erro ao salvar mnemônico:", err);
           iframe.contentWindow.postMessage({
             type: "CHICO_MNEM_SAVE_RESULT",
             ok: false,
             error: "Erro ao salvar na nuvem. Tente novamente."
-          }, "*");
+          }, MNEMONIC_ORIGIN);
         }
       }
     });
@@ -5126,6 +5128,24 @@
         console.error("Erro ao salvar nota por voz:", err);
         showToast("Erro ao salvar anotação na nuvem.", "error");
       }
+    }
+
+    // Utilitários globais de integridade e sorteio justo (Fisher-Yates)
+    function fisherYatesShuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getOriginalCardIndex(card) {
+      if (!card) return -1;
+      if (card._originalIndex !== undefined && card._originalIndex !== null) {
+        return card._originalIndex;
+      }
+      return initialCards.indexOf(card);
     }
 
     // --- CONFIGURAÇÃO INICIAL ---
@@ -7186,7 +7206,7 @@
         if (state.isShuffleActive !== isShuffleActive) {
           isShuffleActive = state.isShuffleActive;
           if (isShuffleActive) {
-            cards = [...cards].sort(() => Math.random() - 0.5);
+            cards = fisherYatesShuffle(cards);
           } else {
             cards = [...initialCards];
           }
@@ -8159,7 +8179,7 @@
       const correctButton = document.getElementById('correctButton');
       const incorrectButton = document.getElementById('incorrectButton');
 
-      const currentOriginalCard = initialCards.indexOf(cards[currentCard]);
+      const currentOriginalCard = getOriginalCardIndex(cards[currentCard]);
 
       if (currentOriginalCard !== -1 && cardAccuracy[currentOriginalCard]) {
         if (cardAccuracy[currentOriginalCard].correct > 0) {
@@ -8436,8 +8456,8 @@
       isReviewErrorsMode = !isReviewErrorsMode;
 
       if (isReviewErrorsMode) {
-        cards = cards.filter((card, index) => {
-          const originalIndex = initialCards.indexOf(card);
+        cards = cards.filter((card) => {
+          const originalIndex = getOriginalCardIndex(card);
           return cardAccuracy[originalIndex] && cardAccuracy[originalIndex].incorrect > 0;
         });
 
@@ -8466,7 +8486,7 @@
       }
 
       if (isShuffleActive) {
-        cards = [...cards].sort(() => Math.random() - 0.5);
+        cards = fisherYatesShuffle(cards);
       }
 
       resetMCQShuffleMap();
@@ -8488,8 +8508,8 @@
         cards = initialCards.filter(card => card.categoria === currentCategory || card.disciplina === currentCategory);
       }
 
-      cards = cards.filter((card, index) => {
-        const originalIndex = initialCards.indexOf(card);
+      cards = cards.filter((card) => {
+        const originalIndex = getOriginalCardIndex(card);
         return cardAccuracy[originalIndex] && cardAccuracy[originalIndex].incorrect > 0;
       });
 
@@ -8505,7 +8525,7 @@
       }
 
       if (isShuffleActive) {
-        cards = [...cards].sort(() => Math.random() - 0.5);
+        cards = fisherYatesShuffle(cards);
       }
 
       resetMCQShuffleMap();
@@ -8535,8 +8555,8 @@
           cards = initialCards.filter(card => card.categoria === currentCategory || card.disciplina === currentCategory);
         }
         if (isReviewErrorsMode) {
-          cards = cards.filter((card, index) => {
-            const originalIndex = initialCards.indexOf(card);
+          cards = cards.filter((card) => {
+            const originalIndex = getOriginalCardIndex(card);
             return cardAccuracy[originalIndex] && cardAccuracy[originalIndex].incorrect > 0;
           });
         }
@@ -9140,10 +9160,9 @@
         cards = initialCards.filter(card => card.categoria === currentCategory || card.disciplina === currentCategory);
       }
 
-      // 4. Se o modo aleatório estava ligado, reembaralha tudo
+      // 4. Se o modo aleatório estava ligado, reembaralha tudo (Fisher-Yates)
       if (isShuffleActive) {
-        // Lógica simples ou smart shuffle dependendo do seu gosto
-        cards.sort(() => Math.random() - 0.5);
+        cards = fisherYatesShuffle(cards);
       }
 
       // 5. Reinicia navegação
@@ -11800,7 +11819,7 @@
       // Mantém lógica de revisão de erros se estiver ativa
       if (isReviewErrorsMode) {
         newCardsList = newCardsList.filter((card) => {
-          const originalIndex = initialCards.indexOf(card);
+          const originalIndex = getOriginalCardIndex(card);
           return cardAccuracy[originalIndex] && cardAccuracy[originalIndex].incorrect > 0;
         });
       }
@@ -11808,7 +11827,7 @@
       cards = newCardsList;
 
       if (isShuffleActive) {
-        cards.sort(() => Math.random() - 0.5);
+        cards = fisherYatesShuffle(cards);
       }
 
       if (cards.length === 0) {
@@ -12524,9 +12543,7 @@
 
       // 3. Reconstrói o baralho alternando os tópicos (A, B, C, A, B...)
       let result = [];
-      let keys = Object.keys(groups);
-      // Embaralha a ordem dos tópicos também para não começar sempre pelo mesmo
-      keys.sort(() => Math.random() - 0.5);
+      let keys = fisherYatesShuffle(Object.keys(groups));
 
       let maxLen = 0;
       keys.forEach(k => maxLen = Math.max(maxLen, groups[k].length));
@@ -12943,7 +12960,10 @@ window.deleteIntegratedNote = async function (e, id) {
     }
   });
 };
-    // --- LÓGICA DA BARRA DE BUSCA (NOVO) ---
+    // --- LÓGICA DA BARRA DE BUSCA (COM PRESERVAÇÃO DE SIMULADO / FILTRO) ---
+    let preSearchCardsSnapshot = null;
+    let preSearchCardIndex = 0;
+
     function toggleSearchBar() {
       const input = document.getElementById("topSearchBar");
       // Alterna entre mostrar e esconder
@@ -12953,7 +12973,7 @@ window.deleteIntegratedNote = async function (e, id) {
       } else {
         input.style.display = "none";
         input.value = ""; // Limpa o texto
-        runRealTimeSearch(""); // Restaura os cards originais
+        runRealTimeSearch(""); // Restaura exatamente onde o aluno estava
       }
     }
     function runRealTimeSearch(text) {
@@ -12961,19 +12981,35 @@ window.deleteIntegratedNote = async function (e, id) {
 
       text = text.toLowerCase().trim();
 
-      // Se o campo estiver vazio, restaura a lista completa (ou o filtro atual)
+      // Se o campo estiver vazio, restaura o estado anterior (Simulado, SRS ou Filtro ativo)
       if (!text) {
-        // Se quiser manter o filtro de categoria anterior, seria mais complexo.
-        // Aqui, por simplicidade, restauramos os cards iniciais.
-        cards = [...initialCards];
+        if (preSearchCardsSnapshot) {
+          cards = preSearchCardsSnapshot;
+          currentCard = Math.min(preSearchCardIndex, Math.max(0, cards.length - 1));
+          preSearchCardsSnapshot = null;
+          preSearchCardIndex = 0;
+        } else {
+          cards = [...initialCards];
+          currentCard = 0;
+        }
+        showingFront = true;
+        updateCard(true);
         showFeedback("Busca limpa.", "white");
-      } else {
-        // Filtra: Procura o texto na Frente OU no Verso
-        cards = initialCards.filter(card =>
-          card.front.toLowerCase().includes(text) ||
-          card.back.toLowerCase().includes(text)
-        );
+        return;
       }
+
+      // Na primeira letra digitada, guarda um retrato da fila e posição atuais
+      if (!preSearchCardsSnapshot) {
+        preSearchCardsSnapshot = [...cards];
+        preSearchCardIndex = currentCard;
+      }
+
+      // Filtra: Procura o texto na Frente OU no Verso
+      cards = initialCards.filter(card =>
+        card.front.toLowerCase().includes(text) ||
+        card.back.toLowerCase().includes(text)
+      );
+
       // Se não achar nada, avisa
       if (cards.length === 0) {
         document.getElementById("flashcard-content").innerHTML = "<br><br>🔍 Nenhum card encontrado com: <br><strong style='color:gold'>" + escapeHTML(text) + "</strong>";
@@ -12983,7 +13019,7 @@ window.deleteIntegratedNote = async function (e, id) {
       // Reinicia a navegação com a nova lista filtrada
       currentCard = 0;
       showingFront = true;
-      updateCard();
+      updateCard(true);
     }
     // ============================================
     // ============================================
